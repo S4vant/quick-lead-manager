@@ -1,6 +1,11 @@
-def main():
-    print("Hello from server!")
+from fastapi import FastAPI
+from app.core.config import settings
 
+app = FastAPI()
 
-if __name__ == "__main__":
-    main()
+@app.get("/debug/env")
+def debug_env():
+    return {
+        "app_name": settings.APP_NAME,
+        "db_url": settings.DATABASE_URL
+    }
