@@ -1,0 +1,12 @@
+from fastapi import APIRouter
+
+from .leads import router as leads_router
+from .auth import router as auth_router
+from .auth import router as users_router  # если будет
+
+api_router = APIRouter()
+
+# Подключаем все модули тут
+api_router.include_router(leads_router)
+api_router.include_router(auth_router)
+api_router.include_router(users_router)
