@@ -13,7 +13,6 @@ SessionLocal = sessionmaker(
 
 Base = declarative_base()
 
-
 # FastAPI dependency
 def get_db():
     db = SessionLocal()
