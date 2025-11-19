@@ -1,60 +1,51 @@
-from fastapi import APIRouter, HTTPException, status, Depends
-import secrets
-from ...modules.projects import ProjectCreate, ProjectUpdate, ProjectResponse
-from sqlalchemy.orm import Session
-from ...core.db import get_db
-from ...models.project import Project
+from fastapi import APIRouter, HTTPException, status
+from server.app.modules.projects import ProjectBase, ProjectCreate, ProjectUpdate, ProjectResponse
+from datetime import datetime
 
 router = APIRouter(
     prefix="/projects",
     tags=["projects"]
 )
 
-def generate_api_key() -> str:
-    return f"sk_{secrets.token_urlsafe(32)}"
+projects_db = {}
+project_id_counter = 1
 
 @router.get("", response_model=list[ProjectResponse])
-async def get_all_projects(db: Session = Depends(get_db)):
-    projects = db.query(Project).all()
-    return projects
+async def get_all_projects():
+    return list(projects_db.values())
 
 @router.get("/{project_id}", response_model=ProjectResponse)
-async def get_project(project_id: int, db: Session = Depends(get_db)):
-    project = db.query(Project).filter(Project.id == project_id).first()
+async def get_project(project_id: int):
+    project = projects_db.get(project_id)
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
     return project
 
 @router.post("", response_model=ProjectResponse, status_code=status.HTTP_201_CREATED)
-async def create_project(project_create: ProjectCreate, db: Session = Depends(get_db)):
-    api_key = generate_api_key()
-    db_project = Project(
+async def create_project(project_create: ProjectCreate):
+    global project_id_counter
+    current_time = datetime.now()
+    new_project = ProjectResponse(
+        id=project_id_counter,
         name=project_create.name,
-        description=project_create.description,
-        api_key=api_key
+        #x_api_key=generate_api_key(),
+        #leeds_id=generate_leads_id(project_id_counter),
+        created_at=current_time,
+        updated_at=current_time
     )
-    db.add(db_project)
-    db.commit()
-    db.refresh(db_project)
-    return db_project
+    projects_db[project_id_counter] = new_project
+    project_id_counter += 1
+    return new_project
 
 @router.put("/{project_id}", response_model=ProjectResponse)
-async def update_project(project_id: int, project_update: ProjectUpdate, db: Session = Depends(get_db)):
-    db_project = db.query(Project).filter(Project.id == project_id).first()
-    if not db_project:
+async def update_project(project_id: int, project_update: ProjectUpdate):
+    if project_id not in projects_db:
         raise HTTPException(status_code=404, detail="Project not found")
-    update_data = project_update.dict(exclude_unset=True)
-    for field, value in update_data.items():
-        setattr(db_project, field, value)
-    db.commit()
-    db.refresh(db_project)
-    return db_project
+    return None
 
 @router.delete("/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_project(project_id: int, db: Session = Depends(get_db)):
-    db_project = db.query(Project).filter(Project.id == project_id).first()
-    if not db_project:
+async def delete_project(project_id: int):
+    if project_id not in projects_db:
         raise HTTPException(status_code=404, detail="Project not found")
-    db.delete(db_project)
-    db.commit()
+    del projects_db[project_id]
     return None
