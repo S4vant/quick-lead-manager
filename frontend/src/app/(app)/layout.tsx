@@ -1,8 +1,8 @@
-import { SidebarProvider } from "@/components/ui/sidebar";
-import { AppSidebar } from "@/components/app-sidebar";
+import { SidebarProvider } from "@/components/ui/sidebar"
+import { AppSidebar } from "@/components/app-sidebar"
 
 interface AppLayoutProps {
-  children: React.ReactNode;
+  children: React.ReactNode
 }
 
 export default function AppLayout({ children }: AppLayoutProps) {
@@ -11,5 +11,5 @@ export default function AppLayout({ children }: AppLayoutProps) {
       <AppSidebar />
       <main className="container mx-auto">{children}</main>
     </SidebarProvider>
-  );
+  )
 }
