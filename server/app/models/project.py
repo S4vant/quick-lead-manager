@@ -1,6 +1,6 @@
 from sqlalchemy import Column, Integer, String, DateTime, func
 from sqlalchemy.orm import relationship
-from app.core.db import Base
+from ..core.db import Base
 
 
 class Project(Base):
