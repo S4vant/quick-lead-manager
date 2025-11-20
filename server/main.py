@@ -1,6 +1,6 @@
 from fastapi import FastAPI
-from server.app.core.config import settings
-from server.app.api.v1 import api_router
+from app.core.config import settings
+from app.api.v1 import api_router
 
 app = FastAPI(title="Quick Lead Manager API")
 

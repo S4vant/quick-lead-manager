@@ -1,10 +1,6 @@
-from fastapi import APIRouter
+from ...modules.users.views import router
 
-router = APIRouter(
-    prefix="/users",
-    tags=["users"]
-)
-
-@router.get("/users")
-async def users():
-    return {"msg": "list of users"}
+"""
+    Подключаем модуль пользователей
+"""
+api_router = router

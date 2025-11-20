@@ -1,10 +1,6 @@
-from fastapi import APIRouter
+from ...modules.auth.views import router
 
-router = APIRouter(
-    prefix="/auth",
-    tags=["Auth"]
-)
-
-@router.post("/login")
-async def login():
-    return {"msg": "login ok"}
+"""
+    Подключаем модуль аунтификации
+"""
+api_router = router

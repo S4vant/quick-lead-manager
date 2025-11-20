@@ -1,10 +1,6 @@
-from fastapi import APIRouter
+from ...modules.leads.views import router
 
-router = APIRouter(
-    prefix="/leads",
-    tags=["Leads"]
-)
-
-@router.get("/get_leads")
-async def read_leads():
-    return {"msg": "list of leads"}
+"""
+    Подключаем модуль лидов(заявок)
+"""
+api_router = router

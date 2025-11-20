@@ -2,7 +2,7 @@ from .role import Role
 from .user import User
 from .project import Project
 from .lead import Lead
-from server.app.core.db import Base
+from app.core.db import Base
 from sqlalchemy import Table, Column, Integer, ForeignKey
 
 user_projects = Table(
