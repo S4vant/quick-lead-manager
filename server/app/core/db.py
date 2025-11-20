@@ -1,6 +1,6 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
-from app.core.config import settings
+from .config import settings
 
 # echo=True = SQL logging — включать только на dev
 engine = create_engine(settings.DATABASE_URL, future=True)
@@ -12,7 +12,6 @@ SessionLocal = sessionmaker(
 )
 
 Base = declarative_base()
-
 
 # FastAPI dependency
 def get_db():

@@ -1,24 +1,24 @@
-from pydantic_settings import BaseSettings, SettingsConfigDict
+import os
+from pathlib import Path
+from dotenv import load_dotenv
 
+env_path = Path(__file__).parent.parent.parent / ".env"
+load_dotenv(env_path)
 
-class Settings(BaseSettings):
+class Settings:
     """
     Глобальные настройки приложения.
-    Загружаются из переменных окружения и файла .env.
     """
-
     # App settings
     APP_NAME: str = "QuickLead Manager"
     ENVIRONMENT: str = "development"
 
     # Database settings
-    POSTGRES_HOST: str
-    POSTGRES_PORT: int
-    POSTGRES_USER: str
-    POSTGRES_PASSWORD: str
-    POSTGRES_DB: str
-
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+    POSTGRES_HOST: str = os.getenv("POSTGRES_HOST")
+    POSTGRES_PORT: int = int(os.getenv("POSTGRES_PORT", 5436))
+    POSTGRES_USER: str = os.getenv("POSTGRES_USER")
+    POSTGRES_PASSWORD: str = os.getenv("POSTGRES_PASSWORD")
+    POSTGRES_DB: str = os.getenv("POSTGRES_DB")
 
     @property
     def DATABASE_URL(self) -> str:
@@ -27,6 +27,5 @@ class Settings(BaseSettings):
             f"postgresql+psycopg2://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}"
             f"@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
         )
-
 
 settings = Settings()
