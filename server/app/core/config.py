@@ -1,11 +1,6 @@
-import os
-from pathlib import Path
-from dotenv import load_dotenv
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
-env_path = Path(__file__).parent.parent.parent / ".env"
-load_dotenv(env_path)
-
-class Settings:
+class Settings(BaseSettings):
     """
     Глобальные настройки приложения.
     """
@@ -14,11 +9,13 @@ class Settings:
     ENVIRONMENT: str = "development"
 
     # Database settings
-    POSTGRES_HOST: str = os.getenv("POSTGRES_HOST")
-    POSTGRES_PORT: int = int(os.getenv("POSTGRES_PORT", 5436))
-    POSTGRES_USER: str = os.getenv("POSTGRES_USER")
-    POSTGRES_PASSWORD: str = os.getenv("POSTGRES_PASSWORD")
-    POSTGRES_DB: str = os.getenv("POSTGRES_DB")
+    POSTGRES_HOST: str
+    POSTGRES_PORT: int
+    POSTGRES_USER: str
+    POSTGRES_PASSWORD: str
+    POSTGRES_DB: str
+
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
     @property
     def DATABASE_URL(self) -> str:
