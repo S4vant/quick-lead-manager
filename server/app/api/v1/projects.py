@@ -1,9 +1,10 @@
 from fastapi import APIRouter, HTTPException, status, Depends
-import secrets
-from ...modules.projects import ProjectCreate, ProjectUpdate, ProjectResponse
 from sqlalchemy.orm import Session
-from ...core.db import get_db
-from ...models.project import Project
+import secrets
+
+from server.app.core.db import get_db
+from server.app.models.project import Project
+from server.app.modules.projects import ProjectCreate, ProjectUpdate, ProjectResponse
 
 router = APIRouter(
     prefix="/projects",

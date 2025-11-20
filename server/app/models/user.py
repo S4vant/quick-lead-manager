@@ -1,6 +1,6 @@
 from sqlalchemy import Column, Integer, String, Boolean, ForeignKey
 from sqlalchemy.orm import relationship
-from app.core.db import Base
+from server.app.core.db import Base
 
 
 class User(Base):
