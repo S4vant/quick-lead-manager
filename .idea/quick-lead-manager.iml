@@ -1,25 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<<<<<<< HEAD
-<<<<<<< HEAD
 <module version="4">
   <component name="PyDocumentationSettings">
     <option name="format" value="PLAIN" />
     <option name="myDocStringFormat" value="Plain" />
-=======
-=======
->>>>>>> 6d9c377ca0f92de7d959a90187b104ea08086d47
-<module type="WEB_MODULE" version="4">
-  <component name="NewModuleRootManager">
-    <content url="file://$MODULE_DIR$">
-      <excludeFolder url="file://$MODULE_DIR$/.tmp" />
-      <excludeFolder url="file://$MODULE_DIR$/temp" />
-      <excludeFolder url="file://$MODULE_DIR$/tmp" />
-    </content>
-    <orderEntry type="inheritedJdk" />
-    <orderEntry type="sourceFolder" forTests="false" />
-<<<<<<< HEAD
->>>>>>> 6d9c377ca0f92de7d959a90187b104ea08086d47
-=======
->>>>>>> 6d9c377ca0f92de7d959a90187b104ea08086d47
   </component>
 </module>
