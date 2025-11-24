@@ -5,6 +5,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.db import get_db
 from app.modules.users.schemas import UserCreate, UserUpdate, UserOut, ProjectOut
 from app.modules.users import utils
+from app.modules.leads import utils as leads_utils
+from app.modules.leads.schemas import LeadOut
 from app.modules.users.utils import hash_password
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -50,6 +52,18 @@ async def user_projects(user_id: int, db: AsyncSession = Depends(get_db)):
     if pr is None:
         raise HTTPException(404, "User not found")
     return pr
+
+@router.get("/{user_id}/leads", response_model=list[LeadOut])
+async def user_leads(
+        user_id: int,
+        skip: int = 0,
+        limit: int = 100,
+        db: AsyncSession = Depends(get_db)):
+    user = await utils.get_user(db, user_id)
+    if not user:
+        raise HTTPException(404, "User not found")
+    leads = await leads_utils.get_user_leads(db, user, skip, limit)
+    return leads
 
 @router.get("/role/{role_name}", response_model=list[UserOut])
 async def by_role(role_name: str, db: AsyncSession = Depends(get_db)):
