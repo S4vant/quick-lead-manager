@@ -1,30 +1,40 @@
-from pydantic import BaseModel
-from typing import Any, Dict, Optional
+from pydantic import BaseModel, EmailStr
+from typing import Optional, Dict, Any
 from datetime import datetime
 
-class LeadsBase(BaseModel):
-    name: str
-    phone: str
-    email: str
-    dynamic_fields: Optional[Dict[str, Any]] = None
-    status: str
-    comments: Optional[str] = None
-
-class LeadsCreate(LeadsBase):
+class LeadBase(BaseModel):
     project_id: int
-
-class LeadsUpdate(BaseModel):
     name: Optional[str] = None
     phone: Optional[str] = None
-    email: Optional[str] = None
+    email: Optional[EmailStr] = None
+    dynamic_fields: Optional[Dict[str, Any]] = None
+    status: Optional[str] = "new"
+    comment: Optional[str] = None
+
+class LeadCreate(LeadBase):
+    pass
+
+class LeadUpdate(BaseModel):
+    name: Optional[str] = None
+    phone: Optional[str] = None
+    email: Optional[EmailStr] = None
     dynamic_fields: Optional[Dict[str, Any]] = None
     status: Optional[str] = None
     comment: Optional[str] = None
 
-class LeadsResponse(LeadsBase):
+class LeadOut(LeadBase):
     id: int
-    project_id: int
     created_at: datetime
 
     class Config:
-        orm_mode = True
+        from_attributes = True
+
+class ProjectOut(BaseModel):
+    id: int
+    name: str
+
+    class Config:
+        from_attributes = True
+
+class LeadWithProjectOut(LeadOut):
+    project: ProjectOut
