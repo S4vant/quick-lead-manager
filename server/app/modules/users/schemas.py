@@ -1,0 +1,39 @@
+from pydantic import BaseModel, EmailStr, Field
+from typing import Optional, List
+
+
+# Базовая схема пользователя
+class UserBase(BaseModel):
+    email: EmailStr
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
+    role_id: int
+
+# Схема для создания пользователя
+class UserCreate(UserBase):
+    password: str = Field(min_length=6, max_length=72)
+
+# Схема для обновления пользователя
+class UserUpdate(BaseModel):
+    email: Optional[EmailStr] = None
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
+    role_id: Optional[int] = None
+    password: Optional[str] = None
+    is_active: Optional[bool] = None
+
+# Схема для вывода информации о пользователе
+class UserOut(UserBase):
+    id: int
+    is_active: bool
+
+    class Config:
+        from_attributes = True
+
+# Схема для вывода информации о проекте
+class ProjectOut(BaseModel):
+    id: int
+    name: str
+
+    class Config:
+        from_attributes = True
