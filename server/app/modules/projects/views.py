@@ -38,11 +38,18 @@ async def delete_project(project_id: int, db: AsyncSession = Depends(get_db)):
         raise HTTPException(404, "Project not found")
     return {"status": "deleted"}
 
-@router.post("/{project_id}/users/{user_id}")
-async def add_user_to_project(project_id: int, user_id: int, db: AsyncSession = Depends(get_db)):
+# ------------------------ Project Users (Relations) ------------------------
+
+@router.get("/{project_id}/users")
+async def get_project_users(project_id: int, db: AsyncSession = Depends(get_db)):
+    users = await utils.get_project_users(db, project_id)
+    return users
+
+@router.put("/{project_id}/users/{user_id}")
+async def add_user(project_id: int, user_id: int, db: AsyncSession = Depends(get_db)):
     success = await utils.add_user_to_project(db, project_id, user_id)
     if not success:
-        raise HTTPException(400, "Failed to add user to project")
+        raise HTTPException(status_code=400, detail="Failed to add user to project")
     return {"status": "user added to project"}
 
 @router.delete("/{project_id}/users/{user_id}")
@@ -51,13 +58,3 @@ async def remove_user_from_project(project_id: int, user_id: int, db: AsyncSessi
     if not success:
         raise HTTPException(400, "Failed to remove user from project")
     return {"status": "user removed from project"}
-
-@router.get("/{project_id}/users")
-async def get_project_users(project_id: int, db: AsyncSession = Depends(get_db)):
-    users = await utils.get_project_users(db, project_id)
-    return users
-
-@router.get("/user/{user_id}/projects", response_model=list[ProjectResponse])
-async def get_user_projects(user_id: int, db: AsyncSession = Depends(get_db)):
-    projects = await utils.get_user_projects(db, user_id)
-    return projects

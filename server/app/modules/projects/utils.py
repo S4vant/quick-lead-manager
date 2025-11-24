@@ -21,9 +21,10 @@ async def create_project(db: AsyncSession, data: ProjectCreate) -> Project:
     await db.refresh(project)
     return project
 
-async def get_project(db: AsyncSession, project_id: int) -> Optional[Project]:
+async def get_project(db: AsyncSession, project_id: int):
     result = await db.execute(select(Project).where(Project.id == project_id))
-    return result.scalars().first()
+    project = result.scalar_one_or_none()
+    return project
 
 async def get_projects(db: AsyncSession, skip: int = 0, limit: int = 50) -> List[Project]:
     result = await db.execute(select(Project).offset(skip).limit(limit))
@@ -60,6 +61,7 @@ async def add_user_to_project(db: AsyncSession, project_id: int, user_id: int) -
     if user not in project.users:
         project.users.append(user)
         await db.commit()
+
     return True
 
 async def remove_user_from_project(db: AsyncSession, project_id: int, user_id: int) -> bool:
