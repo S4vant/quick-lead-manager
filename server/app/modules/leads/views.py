@@ -23,16 +23,6 @@ async def list_leads(
 ):
     return await utils.get_leads(db, skip, limit)
 
-@router.get("/project/{project_id}", response_model=List[LeadOut])
-async def get_project_leads(
-    project_id: int,
-    skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=500),
-    db: AsyncSession = Depends(get_db)
-):
-    leads = await utils.get_leads_by_project(db, project_id, skip, limit)
-    return leads
-
 @router.get("/{lead_id}", response_model=LeadOut)
 async def get_lead(lead_id: int, db: AsyncSession = Depends(get_db)):
     lead = await utils.get_lead(db, lead_id)
