@@ -22,3 +22,5 @@ class User(Base):
         back_populates="users",
         lazy="selectin"
     )
+
+    sessions = relationship("Session", back_populates="user")
