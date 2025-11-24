@@ -13,10 +13,8 @@ class ProjectUpdate(BaseModel):
     name: Optional[str] = None
     description: Optional[str] = None
 
-class ProjectResponse(BaseModel):
+class ProjectResponse(ProjectBase):
     id: int
-    name: str
-    description: Optional[str] = None
     api_key: str
     created_at: datetime
 

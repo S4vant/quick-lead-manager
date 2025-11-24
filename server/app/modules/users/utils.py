@@ -5,6 +5,7 @@ from app.models.user import User
 from app.models.project import Project
 from app.modules.users.schemas import UserCreate, UserUpdate
 from passlib.context import CryptContext
+from sqlalchemy.orm import selectinload
 from starlette.concurrency import run_in_threadpool
 from typing import List, Optional
 
@@ -16,7 +17,6 @@ pwd_context = CryptContext(
 async def hash_password(password: str) -> str:
     hashed = await run_in_threadpool(pwd_context.hash, password)
     return hashed[30:90]
-
 
 # ---------- CREATE ----------
 async def create_user(db: AsyncSession, data: UserCreate):
@@ -91,21 +91,18 @@ async def delete_user(db: AsyncSession, user_id: int) -> bool:
 
 # ---------- PROJECT RELATIONS ----------
 async def get_user_projects(db: AsyncSession, user_id: int):
-    user = await get_user(db, user_id)
+    result = await db.execute(
+        select(User)
+        .options(selectinload(User.projects))
+        .where(User.id == user_id))
+    user = result.scalar_one_or_none()
     if not user:
         return None
-    await db.refresh(user)
     return user.projects
 
 async def get_users_by_role(db: AsyncSession, role_name: str):
     from app.models.role import Role
     q = await db.execute(
         select(User).join(Role).where(Role.name == role_name)
-    )
-    return q.scalars().all()
-
-async def get_users_of_project(db: AsyncSession, project_id: int):
-    q = await db.execute(
-        select(User).join(User.projects).where(Project.id == project_id)
     )
     return q.scalars().all()

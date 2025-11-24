@@ -8,7 +8,6 @@ from app.modules.users import utils
 from app.modules.users.utils import hash_password
 router = APIRouter(prefix="/users", tags=["Users"])
 
-
 @router.post("/", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 async def create_user_endpoint(data: UserCreate, db: AsyncSession = Depends(get_db)):
 
@@ -19,12 +18,10 @@ async def create_user_endpoint(data: UserCreate, db: AsyncSession = Depends(get_
     print("Created user:", user.email, user.id, user.password_hash)
     return user
 
-
 @router.get("/", response_model=list[UserOut])
 async def list_users(db: AsyncSession = Depends(get_db), skip: int = 0, limit: int = 50):
     users = await utils.get_users(db, skip=skip, limit=limit)
     return users
-
 
 @router.get("/{user_id}", response_model=UserOut)
 async def get_user_endpoint(user_id: int, db: AsyncSession = Depends(get_db)):
@@ -33,14 +30,12 @@ async def get_user_endpoint(user_id: int, db: AsyncSession = Depends(get_db)):
         raise HTTPException(404, "User not found")
     return user
 
-
 @router.put("/{user_id}", response_model=UserOut)
 async def update_user_endpoint(user_id: int, data: UserUpdate, db: AsyncSession = Depends(get_db)):
     user = await utils.update_user(db, user_id, data)
     if not user:
         raise HTTPException(404, "User not found")
     return user
-
 
 @router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_user_endpoint(user_id: int, db: AsyncSession = Depends(get_db)):
@@ -49,7 +44,6 @@ async def delete_user_endpoint(user_id: int, db: AsyncSession = Depends(get_db))
         raise HTTPException(404, "User not found")
     return {"status": "deleted"}
 
-
 @router.get("/{user_id}/projects", response_model=list[ProjectOut])
 async def user_projects(user_id: int, db: AsyncSession = Depends(get_db)):
     pr = await utils.get_user_projects(db, user_id)
@@ -57,12 +51,6 @@ async def user_projects(user_id: int, db: AsyncSession = Depends(get_db)):
         raise HTTPException(404, "User not found")
     return pr
 
-
 @router.get("/role/{role_name}", response_model=list[UserOut])
 async def by_role(role_name: str, db: AsyncSession = Depends(get_db)):
     return await utils.get_users_by_role(db, role_name)
-
-
-@router.get("/by_project/{project_id}", response_model=list[UserOut])
-async def users_of_project(project_id: int, db: AsyncSession = Depends(get_db)):
-    return await utils.get_users_of_project(db, project_id)
