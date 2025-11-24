@@ -9,6 +9,7 @@ from passlib.context import CryptContext
 from sqlalchemy.orm import selectinload
 from starlette.concurrency import run_in_threadpool
 from typing import List, Optional
+
 pwd_context = CryptContext(
     schemes=["argon2"],
     deprecated="auto"
