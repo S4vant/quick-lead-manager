@@ -18,3 +18,11 @@
 - `GET /api/v1/projects/{project_id}/users - Пользователи проекта`
 - `PUT /api/v1/projects/{project_id}/users/{user_id} - Добавить пользователя в проект`
 - `DELETE /api/v1/projects/{project_id}/users/{user_id} - Удалить пользователя из проекта`
+## Заявки
+- `POST /api/v1/leads/ - создать заявку`
+- `GET /api/v1/leads/ - получить список заявок`
+- `GET /api/v1/leads/{lead_id} - получить заявку по id`
+- `PATCH /api/v1/leads/{lead_id} - обновить заявку по id`
+- `DELETE /api/v1/leads/{lead_id} - удалить заявку`
+## Заявки и проекты
+- `GET /api/v1/projects/{project_id}/leads` - все заявки в проекте

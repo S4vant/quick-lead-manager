@@ -4,6 +4,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.db import get_db
 from app.modules.projects.schemas import ProjectCreate, ProjectUpdate, ProjectResponse
 from app.modules.projects import utils
+from app.modules.leads import utils as leads_utils
+from app.modules.leads.schemas import LeadOut
 
 router = APIRouter(prefix="/projects", tags=["Projects"])
 
@@ -38,8 +40,18 @@ async def delete_project(project_id: int, db: AsyncSession = Depends(get_db)):
         raise HTTPException(404, "Project not found")
     return {"status": "deleted"}
 
-# ------------------------ Project Users (Relations) ------------------------
+# ------------------------ Project Leads ------------------------
+@router.get("/{project_id}/leads", response_model=list[LeadOut])
+async def get_project_leads(
+    project_id: int,
+    skip: int = 0,
+    limit: int = 100,
+    db: AsyncSession = Depends(get_db)
+):
+    leads = await leads_utils.get_leads_by_project(db, project_id, skip, limit)
+    return leads
 
+# ------------------------ Project Users (Relations) ------------------------
 @router.get("/{project_id}/users")
 async def get_project_users(project_id: int, db: AsyncSession = Depends(get_db)):
     users = await utils.get_project_users(db, project_id)
