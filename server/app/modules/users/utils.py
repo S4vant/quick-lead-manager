@@ -17,7 +17,6 @@ async def hash_password(password: str) -> str:
     hashed = await run_in_threadpool(pwd_context.hash, password)
     return hashed[30:90]
 
-
 # ---------- CREATE ----------
 async def create_user(db: AsyncSession, data: UserCreate):
     try:
