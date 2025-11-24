@@ -8,16 +8,12 @@ class Lead(Base):
 
     id = Column(Integer, primary_key=True)
     project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
-
     name = Column(String)
     phone = Column(String)
     email = Column(String)
-    
     dynamic_fields = Column(JSON)
-
     status = Column(String, default="new")
     comment = Column(String)
-
     created_at = Column(DateTime, server_default=func.now())
 
     project = relationship("Project", back_populates="leads")

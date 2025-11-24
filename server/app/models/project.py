@@ -15,7 +15,8 @@ class Project(Base):
     users = relationship(
         "User",
         secondary="user_projects",
-        back_populates="projects"
+        back_populates="projects",
+        lazy="selectin"
     )
 
     leads = relationship("Lead", back_populates="project")
