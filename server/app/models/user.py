@@ -21,3 +21,5 @@ class User(Base):
         secondary="user_projects",
         back_populates="users"
     )
+
+    sessions = relationship("Session", back_populates="user")

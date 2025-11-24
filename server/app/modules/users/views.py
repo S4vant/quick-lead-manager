@@ -6,6 +6,9 @@ from app.core.db import get_db
 from app.modules.users.schemas import UserCreate, UserUpdate, UserOut, ProjectOut
 from app.modules.users import utils
 from app.modules.users.utils import hash_password
+from app.modules.auth.views import current_user
+from app.modules.auth.schemas import AuthUser
+
 router = APIRouter(prefix="/users", tags=["Users"])
 
 
@@ -25,6 +28,12 @@ async def list_users(db: AsyncSession = Depends(get_db), skip: int = 0, limit: i
     users = await utils.get_users(db, skip=skip, limit=limit)
     return users
 
+@router.get("/me")
+async def get_me(user: AuthUser = Depends(current_user)):
+    
+    if not user:
+        raise HTTPException(404, "User not found")
+    return user
 
 @router.get("/{user_id}", response_model=UserOut)
 async def get_user_endpoint(user_id: int, db: AsyncSession = Depends(get_db)):
