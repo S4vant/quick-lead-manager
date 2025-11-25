@@ -1,0 +1,18 @@
+# app/models/permission.py
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import Integer, String
+from app.core.db import Base
+
+
+class Permission(Base):
+    __tablename__ = "permissions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    code: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
+    description: Mapped[str | None] = mapped_column(String(255))
+
+    roles = relationship(
+        "Role",
+        secondary="role_permissions",
+        back_populates="permissions"
+    )

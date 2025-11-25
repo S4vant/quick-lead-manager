@@ -15,7 +15,7 @@ from app.modules.auth.service import (
 router = APIRouter(tags=["Auth"], prefix="/auth")
 
 
-@router.post("/login")
+
 @router.post("/login")
 async def login(data: LoginSchema, response: Response, db: AsyncSession = Depends(get_db)):
     user = await authenticate_user(db, data.email, data.password)
@@ -54,19 +54,4 @@ async def logout(
     return {"message": "logged out"}
 
 
-async def current_user(
-    session_id: str | None = Cookie(default=None),
-    db: AsyncSession = Depends(get_db)
-):
-    if not session_id:
-        raise HTTPException(401, "Not authenticated")
 
-    session = await get_session(db, session_id)
-
-    if not session or session.expires_at < datetime.utcnow():
-        raise HTTPException(401, "Session expired")
-
-    return AuthUser(
-        id=session.user.id,
-        email=session.user.email
-    )

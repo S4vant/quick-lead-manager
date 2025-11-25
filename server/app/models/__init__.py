@@ -3,6 +3,7 @@ from .user import User
 from .project import Project
 from .lead import Lead
 from .session import Session
+from .permission import Permission
 from app.core.db import Base
 from sqlalchemy import Table, Column, Integer, ForeignKey
 

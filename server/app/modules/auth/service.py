@@ -7,6 +7,11 @@ from app.models.user import User
 from app.models.session import Session
 from app.modules.auth.utils import verify_password, generate_session_token
 
+from fastapi import Depends, Cookie, HTTPException
+from sqlalchemy.ext.asyncio import AsyncSession
+from datetime import datetime
+from app.core.db import get_db
+from app.modules.auth.schemas import AuthUser
 
 SESSION_LIFETIME = timedelta(days=7)
 
@@ -49,3 +54,33 @@ async def delete_session(db: AsyncSession, token: str):
     query = delete(Session).where(Session.token == token)
     await db.execute(query)
     await db.commit()
+
+def require_permission(code: str):
+    async def wrapper(user=Depends(current_user)):
+        if not user.role:
+            raise HTTPException(403, "No role assigned")
+
+        perms = {p.code for p in user.role.permissions}
+        if code not in perms:
+            raise HTTPException(403, "Not enough permissions")
+
+        return user
+
+    return wrapper
+
+async def current_user(
+    session_id: str | None = Cookie(default=None),
+    db: AsyncSession = Depends(get_db)
+):
+    if not session_id:
+        raise HTTPException(401, "Not authenticated")
+
+    session = await get_session(db, session_id)
+
+    if not session or session.expires_at < datetime.utcnow():
+        raise HTTPException(401, "Session expired")
+
+    return AuthUser(
+        id=session.user.id,
+        email=session.user.email
+    )
