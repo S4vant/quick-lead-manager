@@ -2,5 +2,6 @@ export type User = {
   id: number
   email: string
   firstName: string
-  lastName: string
+  lastName: string | null
+  avatarUrl: string | null
 }
