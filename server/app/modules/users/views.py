@@ -6,8 +6,7 @@ from app.core.db import get_db
 from app.modules.users.schemas import UserCreate, UserUpdate, UserOut, ProjectOut
 from app.modules.users import utils
 from app.modules.leads.schemas import LeadOut
-from app.modules.users.utils import hash_password
-from app.modules.auth.views import current_user
+from app.modules.auth.service import current_user
 from app.modules.auth.schemas import AuthUser
 
 router = APIRouter(prefix="/users", tags=["Users"])
