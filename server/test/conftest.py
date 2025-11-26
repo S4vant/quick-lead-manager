@@ -5,7 +5,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.append(str(BASE_DIR))
 
-from main import app
+from server.app.main import app
 from app.core.db import get_db
 
 import pytest
