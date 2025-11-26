@@ -33,13 +33,13 @@ async def seed_base_roles(session: AsyncSession):
 
 async def get_all_roles(db: AsyncSession):
     result = await db.execute(
-        select(Role).options(selectinload(Role.permissions))
+        select(Role)
     )
     roles = result.scalars().all()
     return roles
 
 
-async def get_role(db: AsyncSession, role_id: int):
+async def def_get_role(db: AsyncSession, role_id: int):
     result = await db.execute(select(Role).where(Role.id == role_id))
     return result.scalar_one_or_none()
 
@@ -50,11 +50,11 @@ async def get_role_by_name(db: AsyncSession, name: str):
 
 
 async def get_permission_by_code(db: AsyncSession, code: str):
-    result = await db.execute(select(Permission).where(Permission.code == code))
+    result = await db.execute(select(Permission)).where(Permission.code == code)
     return result.scalar_one_or_none()
 
 
-async def create_role(db: AsyncSession, data: RoleCreate):
+async def def_create_role(db: AsyncSession, data: RoleCreate):
     role = Role(name=data.name, description=data.description)
     db.add(role)
     await db.flush()
@@ -70,7 +70,7 @@ async def create_role(db: AsyncSession, data: RoleCreate):
 
 
 async def def_update_role(db: AsyncSession, role_id: int, data: RoleUpdate):
-    role = await get_role(db, role_id)
+    role = await def_get_role(db, role_id)
     if not role:
         return None
 
@@ -91,10 +91,14 @@ async def def_update_role(db: AsyncSession, role_id: int, data: RoleUpdate):
 
 
 async def def_delete_role(db: AsyncSession, role_id: int):
-    role = await get_role(db, role_id)
+    role = await def_get_role(db, role_id)
     if not role:
         return None
 
     await db.delete(role)
     await db.commit()
     return role
+
+async def get_role_by_name(db: AsyncSession, role_name: str):
+    result = await db.execute(select(Role).where(Role.name == role_name))
+    return result.scalar_one_or_none()

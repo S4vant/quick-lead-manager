@@ -21,7 +21,8 @@ class Role(Base):
     permissions = relationship(
         "Permission",
         secondary=role_permissions,
-        back_populates="roles"
+        back_populates="roles",
+        lazy="selectin"
     )
 
     users = relationship(
