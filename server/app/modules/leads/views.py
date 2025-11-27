@@ -5,13 +5,17 @@ from typing import List
 from app.core.db import get_db
 from app.modules.leads.schemas import LeadCreate, LeadUpdate, LeadOut
 from app.modules.leads import utils
-
+from app.core.rabbit import publish_lead
 router = APIRouter(prefix="/leads", tags=["Leads"])
 
-@router.post("/", response_model=LeadOut)
+@router.post("/")
 async def create_lead(data: LeadCreate, db: AsyncSession = Depends(get_db)):
+    """
+    Публикуем лид в очередь RabbitMQ для асинхронной обработки воркером
+    """
     try:
-        return await utils.create_lead(db, data)
+        await publish_lead(data.model_dump())
+        return {"message": "Lead queued"}  # опционально можно вернуть что-то вроде ID
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 

@@ -2,7 +2,8 @@ from fastapi import FastAPI
 from app.core.config import settings
 from app.api.v1 import api_router
 from fastapi.middleware.cors import CORSMiddleware  
-from app.core.kafka import init_kafka, close_kafka
+from app.core.rabbit import get_connection
+
 app = FastAPI(title="Quick Lead Manager API")
 
 # Вся API версии v1
@@ -16,13 +17,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 @app.on_event("startup")
-async def startup():
-    await init_kafka(app)
+async def startup_event():
+    app.state.rabbit_connection = await get_connection()
 
 @app.on_event("shutdown")
-async def shutdown():
-    await close_kafka(app)
-
+async def shutdown_event():
+    await app.state.rabbit_connection.close()
 @app.get("/")
 def root():
     return {"status": "OK"}

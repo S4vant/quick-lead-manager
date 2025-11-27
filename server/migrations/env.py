@@ -37,12 +37,13 @@ async def run_migrations_online():
 
     async with connectable.connect() as connection:
 
-        # Создаем сессию, привязанную к connection
-        async with AsyncSession(bind=connection) as session:
-            await seed_base_roles(session)
+        
 
         # Запускаем миграции
         await connection.run_sync(do_run_migrations)
+        # Создаем сессию, привязанную к connection
+        async with AsyncSession(bind=connection) as session:
+            await seed_base_roles(session)
 
     await connectable.dispose()
     

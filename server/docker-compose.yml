@@ -24,11 +24,10 @@ services:
     restart: always
     depends_on:
       - db
-    
+    volumes:
+      - api_data:/var/lib/kafka/data
     ports:
       - "8000:8000"
-    volumes:
-      - .:/app
     command: >
       sh -c "
       alembic upgrade head &&
@@ -37,9 +36,39 @@ services:
       "
     networks:
       - hakaton-network
+
+  worker:
+    build:
+      context: .
+      dockerfile: worker/worker.Dockerfile
+    container_name: lead_worker
+    volumes:
+      - worker_data:/var/lib/worker/data
+    
+    networks:
+      - hakaton-network
+
+  rabbitmq:
+    image: rabbitmq:4.1-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - '15672:15672'
+    environment:
+      RABBITMQ_DEFAULT_USER: username
+      RABBITMQ_DEFAULT_PASS: password
+    volumes:
+      - "rabbitmq_data:/var/lib/rabbitmq"
+    networks:
+      - hakaton-network
+
+
+volumes:
+  rabbitmq_data:
+  worker_data:
+  postgres_data:
+  api_data:
+
 networks:
   hakaton-network:
     driver: bridge
-
-volumes:
-  postgres_data:

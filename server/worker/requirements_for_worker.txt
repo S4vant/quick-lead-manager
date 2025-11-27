@@ -1,0 +1,6 @@
+aio_pika
+sqlalchemy
+pydantic
+pydantic[email]
+pydantic_settings
+asyncpg
