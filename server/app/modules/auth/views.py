@@ -3,17 +3,29 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import datetime
 
 from app.core.db import get_db
-from app.modules.auth.schemas import LoginSchema, AuthUser
+import app.modules.auth.utils as utils
+from app.modules.auth.schemas import LoginSchema, AuthUser, UserOut, UserCreate
 from app.modules.auth.service import (
     authenticate_user,
     create_session,
     get_session,
     delete_session,
+    current_user,
 )
 
 
 router = APIRouter(tags=["Auth"], prefix="/auth")
 
+
+@router.post("/", response_model=UserOut, status_code=status.HTTP_201_CREATED)
+async def register(data: UserCreate, db: AsyncSession = Depends(get_db)):
+
+    existing = await utils.get_user_by_email(db, data.email)
+    if existing:
+        raise HTTPException(status_code=400, detail="User with this email already exists")
+    user = await utils.create_user(db, data)
+    print("Created user:", user.email, user.id, user.password_hash)
+    return user
 
 
 @router.post("/login")
@@ -39,6 +51,13 @@ async def login(data: LoginSchema, response: Response, db: AsyncSession = Depend
 
     # можно вернуть dict — cookie уже установлена в response
     return {"message": "logged in"}
+
+@router.get("/me")
+async def get_me(user: AuthUser = Depends(current_user)):
+    
+    if not user:
+        raise HTTPException(404, "User not found")
+    return user
 
 @router.post("/logout")
 async def logout(

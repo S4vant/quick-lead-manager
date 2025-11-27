@@ -7,7 +7,7 @@ class UserBase(BaseModel):
     email: EmailStr
     first_name: Optional[str] = None
     last_name: Optional[str] = None
-    role_id: int
+    role_id: int = Field(3, description="ID роли пользователя")
 
 # Схема для создания пользователя
 class UserCreate(UserBase):
@@ -18,7 +18,7 @@ class UserUpdate(BaseModel):
     email: Optional[EmailStr] = None
     first_name: Optional[str] = None
     last_name: Optional[str] = None
-    role_id: Optional[int] = None
+    role_id: Optional[int] = Field(None, description="ID роли пользователя")
     password: Optional[str] = None
     is_active: Optional[bool] = None
 
