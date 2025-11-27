@@ -1,32 +1,23 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.db import get_db
-from typing import List
-from app.modules.metrics.schemas import ProjectsTimeSeriesPoint, LeadsTimeSeriesPoint, UsersTimeSeriesPoint
-from app.modules.metrics.utils import get_projects_count, get_leads_count, get_users_count
-from app.models.project import Project
-from app.models.lead import Lead
-from app.models.user import User
+from app.modules.metrics.schemas import MetricTimeSeries, MonthlyTimeSeries, RolesTimeSeries
+from app.modules.metrics.utils import get_stats, get_users_monthly_stats, get_roles_monthly_stats
 
 router = APIRouter(prefix="/metrics", tags=["Metrics"])
 
-@router.get("/projects", response_model=List[ProjectsTimeSeriesPoint])
-async def get_projects_metrics(
-    days: int = 30,
-    db: AsyncSession = Depends(get_db)
-):
-    return await get_projects_count(db, days)
+@router.get("/", response_model=MetricTimeSeries)
+async def get_metrics(
+    days: int = Query(360, description="Количество дней для анализа (по умолчанию 360)"),
+    db: AsyncSession = Depends(get_db)):
+    return await get_stats(db, days)
 
-@router.get("/leads", response_model=List[LeadsTimeSeriesPoint])
-async def get_leads_metrics(
-    days: int = 30,
-    db: AsyncSession = Depends(get_db)
-):
-    return await get_leads_count(db, days)
+@router.get("/users/", response_model=MonthlyTimeSeries)
+async def get_users_monthly_metrics(
+    db: AsyncSession = Depends(get_db)):
+    return await get_users_monthly_stats(db)
 
-@router.get("/users", response_model=List[UsersTimeSeriesPoint])
-async def get_users_metrics(
-    days: int = 30,
-    db: AsyncSession = Depends(get_db)
-):
-    return await get_users_count(db, days)
+@router.get("/roles/", response_model=RolesTimeSeries)
+async def get_roles_monthly_metrics(
+    db: AsyncSession = Depends(get_db)):
+    return await get_roles_monthly_stats(db)

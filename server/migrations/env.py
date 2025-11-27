@@ -7,9 +7,10 @@ from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine, AsyncSessio
 
 from alembic import context
 from app.core.config import settings  # поправь путь если у тебя иначе
-from app.core.db import Base       # база всех моделей
+from app.core.db import Base  # база всех моделей
 from app import models
 from app.modules.roles.utils import seed_base_roles
+
 print("Database URL for migrations:", settings.DATABASE_URL)
 
 # Alembic Config object
@@ -21,7 +22,6 @@ if config.config_file_name is not None:
 
 # Metadata for autogenerate
 target_metadata = Base.metadata
-
 
 # ----------- ASYNC ------------
 def get_url():
@@ -36,16 +36,12 @@ async def run_migrations_online():
     )
 
     async with connectable.connect() as connection:
-
+        await connection.run_sync(do_run_migrations)
         # Создаем сессию, привязанную к connection
         async with AsyncSession(bind=connection) as session:
             await seed_base_roles(session)
-
-        # Запускаем миграции
-        await connection.run_sync(do_run_migrations)
-
     await connectable.dispose()
-    
+
 
 def do_run_migrations(connection: Connection):
     """SYNC function called inside async context."""

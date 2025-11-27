@@ -1,8 +1,8 @@
-"""IndexSomeFields
+"""add operators table
 
-Revision ID: e26732a8a77b
-Revises: 213cbe883ed6
-Create Date: 2025-11-27 16:48:37.414100
+Revision ID: 6a1b6b4c2b1f
+Revises: 
+Create Date: 2025-11-27 23:26:27.717568
 
 """
 from typing import Sequence, Union
@@ -12,8 +12,8 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = 'e26732a8a77b'
-down_revision: Union[str, Sequence[str], None] = '213cbe883ed6'
+revision: str = '6a1b6b4c2b1f'
+down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
@@ -73,6 +73,7 @@ def upgrade() -> None:
     sa.Column('last_name', sa.String(), nullable=True),
     sa.Column('role_id', sa.Integer(), nullable=False),
     sa.Column('is_active', sa.Boolean(), nullable=True),
+    sa.Column('created_at', sa.DateTime(), server_default=sa.text('now()'), nullable=True),
     sa.ForeignKeyConstraint(['role_id'], ['roles.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
