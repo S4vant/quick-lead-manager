@@ -4,7 +4,8 @@ from datetime import datetime
 
 from app.core.db import get_db
 import app.modules.auth.utils as utils
-from app.modules.auth.schemas import LoginSchema, AuthUser, UserOut, UserCreate
+from app.modules.auth.schemas import LoginSchema, AuthUser
+from app.modules.users.schemas import UserOut, UserCreate
 from app.modules.auth.service import (
     authenticate_user,
     create_session,

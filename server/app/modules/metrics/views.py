@@ -1,43 +1,23 @@
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from datetime import date, timedelta
 from app.core.db import get_db
-from app.modules.metrics.utils import get_users_stats, get_leads_stats, get_projects_stats
+from app.modules.metrics.schemas import MetricTimeSeries, MonthlyTimeSeries, RolesTimeSeries
+from app.modules.metrics.utils import get_stats, get_users_monthly_stats, get_roles_monthly_stats
 
 router = APIRouter(prefix="/metrics", tags=["Metrics"])
 
+@router.get("/", response_model=MetricTimeSeries)
+async def get_metrics(
+    days: int = Query(360, description="Количество дней для анализа (по умолчанию 360)"),
+    db: AsyncSession = Depends(get_db)):
+    return await get_stats(db, days)
 
-@router.get("/users")
-async def get_users_metrics(
-        days_ago: int = Query(None, description="Количество дней назад (например: 1 для вчера, 2 для позавчера)"),
-        db: AsyncSession = Depends(get_db)
-):
-    custom_date = None
-    if days_ago is not None:
-        custom_date = date.today() - timedelta(days=days_ago)
+@router.get("/users/", response_model=MonthlyTimeSeries)
+async def get_users_monthly_metrics(
+    db: AsyncSession = Depends(get_db)):
+    return await get_users_monthly_stats(db)
 
-    return await get_users_stats(db, custom_date)
-
-
-@router.get("/leads")
-async def get_leads_metrics(
-        days_ago: int = Query(None, description="Количество дней назад (например: 1 для вчера, 2 для позавчера)"),
-        db: AsyncSession = Depends(get_db)
-):
-    custom_date = None
-    if days_ago is not None:
-        custom_date = date.today() - timedelta(days=days_ago)
-
-    return await get_leads_stats(db, custom_date)
-
-
-@router.get("/projects")
-async def get_projects_metrics(
-        days_ago: int = Query(None, description="Количество дней назад (например: 1 для вчера, 2 для позавчера)"),
-        db: AsyncSession = Depends(get_db)
-):
-    custom_date = None
-    if days_ago is not None:
-        custom_date = date.today() - timedelta(days=days_ago)
-
-    return await get_projects_stats(db, custom_date)
+@router.get("/roles/", response_model=RolesTimeSeries)
+async def get_roles_monthly_metrics(
+    db: AsyncSession = Depends(get_db)):
+    return await get_roles_monthly_stats(db)

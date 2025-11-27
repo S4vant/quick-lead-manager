@@ -1,15 +1,28 @@
 from pydantic import BaseModel
 from datetime import date
-from typing import Optional
+from typing import List
 
-class PeriodStats(BaseModel):
-    period_count: int
-    period_name: str
+class DailyMetric(BaseModel):
+    date: date
+    users_count: int = 0
+    projects_count: int = 0
+    leads_count: int = 0
 
-class MetricsResponse(BaseModel):
-    last_24_hours: int
-    last_week: int
-    last_month: int
-    last_90_days: int
-    last_year: int
-    custom_period: Optional[PeriodStats] = None
+class MetricTimeSeries(BaseModel):
+    data: List[DailyMetric]
+
+class MonthlyMetric(BaseModel):
+    month: str
+    mean_users: int
+
+class MonthlyTimeSeries(BaseModel):
+    data: List[MonthlyMetric]
+
+class RolesMonthlyMetric(BaseModel):
+    date: str
+    managers_count: int = 0
+    operators_count: int = 0
+    clients_count: int = 0
+
+class RolesTimeSeries(BaseModel):
+    data: List[RolesMonthlyMetric]
