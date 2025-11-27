@@ -8,7 +8,8 @@ from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from alembic import context
 from app.core.config import settings  # поправь путь если у тебя иначе
 from app.core.db import Base       # база всех моделей
-
+from app import models
+from app.modules.roles.utils import seed_base_roles
 print("Database URL for migrations:", settings.DATABASE_URL)
 
 # Alembic Config object
@@ -34,10 +35,11 @@ async def run_migrations_online():
         future=True,
         poolclass=pool.NullPool,
     )
-
+    """Эта штука гененрирует базовые необходимые роли при миграции"""
+    await seed_base_roles(connection)
     async with connectable.connect() as connection:
         await connection.run_sync(do_run_migrations)
-
+    
     await connectable.dispose()
 
 

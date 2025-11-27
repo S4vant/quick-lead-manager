@@ -6,9 +6,9 @@ from app.core.db import Base
 class Project(Base):
     __tablename__ = "projects"
 
-    id = Column(Integer, primary_key=True)
+    id = Column(Integer, primary_key=True, index=True)
     name = Column(String, nullable=False)
-    api_key = Column(String, unique=True, nullable=False)
+    api_key = Column(String, unique=True, nullable=False, index=True)
     description = Column(String)
     created_at = Column(DateTime, server_default=func.now())
 
