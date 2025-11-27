@@ -17,8 +17,6 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group"
 import { Eye, EyeClosed } from "lucide-react"
-import Link from "next/link"
-import { ROUTES } from "@/constants/routes"
 import { Button } from "@/components/ui/button"
 
 interface CredentialsFormProps {
@@ -80,13 +78,6 @@ export function CredentialsForm({
           )}
         />
         <Button type="submit">{buttonTitle}</Button>
-
-        <div className="text-center text-sm text-muted-foreground">
-          Нет аккаунта?{" "}
-          <Link href={ROUTES.REGISTER} className="underline">
-            Зарегистрироваться
-          </Link>
-        </div>
       </form>
     </Form>
   )

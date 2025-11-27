@@ -17,6 +17,7 @@ import {
   GitPullRequestCreateArrow,
   LayoutGrid,
   Settings,
+  Users,
 } from "lucide-react"
 import { ROUTES } from "@/constants/routes"
 
@@ -35,6 +36,11 @@ const items = [
     label: "Заявки",
     icon: GitPullRequestCreateArrow,
     link: ROUTES.LEADS,
+  },
+  {
+    label: "Пользователи",
+    icon: Users,
+    link: ROUTES.USERS,
   },
   {
     label: "Интеграции",

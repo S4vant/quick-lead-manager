@@ -11,14 +11,14 @@ export function MobileHeader() {
     <header className="w-full flex justify-between py-2">
       <div className="flex gap-x-2">
         <Avatar>
-          {user?.avatarUrl && (
-            <AvatarImage src={user.avatarUrl} alt="@shadcn" />
+          {user?.avatar_url && (
+            <AvatarImage src={user.avatar_url} alt="@shadcn" />
           )}
           <AvatarFallback>CN</AvatarFallback>
         </Avatar>
         <div>
           <Label className="leading-none font-semibold">
-            {user?.firstName} {user?.lastName}
+            {user?.first_name} {user?.last_name}
           </Label>
           <span className="text-sm text-muted-foreground leading-none">
             Добро пожаловать!

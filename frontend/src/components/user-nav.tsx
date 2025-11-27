@@ -14,14 +14,19 @@ import { ChevronDown } from "lucide-react"
 import { useMutation } from "@tanstack/react-query"
 import { logout } from "@/api/auth/logout"
 import { useUserStore } from "@/store/user-store"
+import Link from "next/link"
+import { ROUTES } from "@/constants/routes"
+import { useRouter } from "next/navigation"
 
 export function UserNav() {
   const { user, clearUser } = useUserStore()
+  const router = useRouter()
 
   const { mutate } = useMutation({
     mutationFn: async () => {
       clearUser()
       await logout()
+      router.push("/login")
     },
   })
 
@@ -34,14 +39,14 @@ export function UserNav() {
       <DropdownMenuTrigger asChild>
         <div className="flex items-center gap-2 px-2 py-1 transition-all cursor-pointer duration-200 rounded-lg hover:bg-muted">
           <Avatar>
-            {user?.avatarUrl && (
-              <AvatarImage src={user.avatarUrl} alt="@shadcn" />
+            {user?.avatar_url && (
+              <AvatarImage src={user.avatar_url} alt="@shadcn" />
             )}
             <AvatarFallback>CN</AvatarFallback>
           </Avatar>
           <div>
             <Label>
-              {user?.firstName} {user?.lastName}
+              {user?.first_name} {user?.last_name}
             </Label>
             <p className="text-muted-foreground text-sm">{user?.email}</p>
           </div>
@@ -52,7 +57,7 @@ export function UserNav() {
         <DropdownMenuLabel>Мой аккаунт</DropdownMenuLabel>
         <DropdownMenuGroup>
           <DropdownMenuItem>
-            Профиль
+            <Link href={ROUTES.PROFILE}>Профиль</Link>
             <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuItem>

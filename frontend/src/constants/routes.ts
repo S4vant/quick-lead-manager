@@ -5,4 +5,5 @@ export const ROUTES = {
   LEADS: "/leads",
   LOGIN: "/login",
   REGISTER: "/register",
+  USERS: "/users",
 }
