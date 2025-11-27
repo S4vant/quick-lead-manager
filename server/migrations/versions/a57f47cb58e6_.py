@@ -1,8 +1,8 @@
-"""roles and permission upgrade
+"""empty message
 
-Revision ID: cc566c2d12d3
+Revision ID: a57f47cb58e6
 Revises: 
-Create Date: 2025-11-26 02:07:35.544031
+Create Date: 2025-11-27 16:18:40.258791
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = 'cc566c2d12d3'
+revision: str = 'a57f47cb58e6'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None

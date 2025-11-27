@@ -1,8 +1,8 @@
-"""roles and permission upgrade
+"""IndexSomeFields
 
-Revision ID: b3f8ba7e487c
-Revises: cc566c2d12d3
-Create Date: 2025-11-26 02:13:05.083025
+Revision ID: e26732a8a77b
+Revises: 213cbe883ed6
+Create Date: 2025-11-27 16:48:37.414100
 
 """
 from typing import Sequence, Union
@@ -12,8 +12,8 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = 'b3f8ba7e487c'
-down_revision: Union[str, Sequence[str], None] = 'cc566c2d12d3'
+revision: str = 'e26732a8a77b'
+down_revision: Union[str, Sequence[str], None] = '213cbe883ed6'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
@@ -34,16 +34,17 @@ def upgrade() -> None:
     sa.Column('api_key', sa.String(), nullable=False),
     sa.Column('description', sa.String(), nullable=True),
     sa.Column('created_at', sa.DateTime(), server_default=sa.text('now()'), nullable=True),
-    sa.PrimaryKeyConstraint('id'),
-    sa.UniqueConstraint('api_key')
+    sa.PrimaryKeyConstraint('id')
     )
+    op.create_index(op.f('ix_projects_api_key'), 'projects', ['api_key'], unique=True)
+    op.create_index(op.f('ix_projects_id'), 'projects', ['id'], unique=False)
     op.create_table('roles',
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('name', sa.String(length=50), nullable=False),
     sa.Column('description', sa.String(length=255), nullable=True),
-    sa.PrimaryKeyConstraint('id'),
-    sa.UniqueConstraint('name')
+    sa.PrimaryKeyConstraint('id')
     )
+    op.create_index(op.f('ix_roles_name'), 'roles', ['name'], unique=True)
     op.create_table('leads',
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('project_id', sa.Integer(), nullable=False),
@@ -73,9 +74,9 @@ def upgrade() -> None:
     sa.Column('role_id', sa.Integer(), nullable=False),
     sa.Column('is_active', sa.Boolean(), nullable=True),
     sa.ForeignKeyConstraint(['role_id'], ['roles.id'], ),
-    sa.PrimaryKeyConstraint('id'),
-    sa.UniqueConstraint('email')
+    sa.PrimaryKeyConstraint('id')
     )
+    op.create_index(op.f('ix_users_email'), 'users', ['email'], unique=True)
     op.create_table('sessions',
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('token', sa.String(), nullable=False),
@@ -101,10 +102,14 @@ def downgrade() -> None:
     op.drop_table('user_projects')
     op.drop_index(op.f('ix_sessions_token'), table_name='sessions')
     op.drop_table('sessions')
+    op.drop_index(op.f('ix_users_email'), table_name='users')
     op.drop_table('users')
     op.drop_table('role_permissions')
     op.drop_table('leads')
+    op.drop_index(op.f('ix_roles_name'), table_name='roles')
     op.drop_table('roles')
+    op.drop_index(op.f('ix_projects_id'), table_name='projects')
+    op.drop_index(op.f('ix_projects_api_key'), table_name='projects')
     op.drop_table('projects')
     op.drop_table('permissions')
     # ### end Alembic commands ###

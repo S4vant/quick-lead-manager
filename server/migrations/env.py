@@ -3,12 +3,13 @@ from logging.config import fileConfig
 
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
-from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine, AsyncSession
 
 from alembic import context
 from app.core.config import settings  # поправь путь если у тебя иначе
 from app.core.db import Base       # база всех моделей
-
+from app import models
+from app.modules.roles.utils import seed_base_roles
 print("Database URL for migrations:", settings.DATABASE_URL)
 
 # Alembic Config object
@@ -28,7 +29,6 @@ def get_url():
 
 
 async def run_migrations_online():
-    """Run migrations in 'online' mode with async engine."""
     connectable = create_async_engine(
         get_url(),
         future=True,
@@ -36,10 +36,16 @@ async def run_migrations_online():
     )
 
     async with connectable.connect() as connection:
+
+        # Создаем сессию, привязанную к connection
+        async with AsyncSession(bind=connection) as session:
+            await seed_base_roles(session)
+
+        # Запускаем миграции
         await connection.run_sync(do_run_migrations)
 
     await connectable.dispose()
-
+    
 
 def do_run_migrations(connection: Connection):
     """SYNC function called inside async context."""

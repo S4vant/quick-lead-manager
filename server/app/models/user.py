@@ -7,7 +7,7 @@ class User(Base):
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True)
-    email = Column(String, unique=True, nullable=False)
+    email = Column(String, unique=True, nullable=False, index = True)
     password_hash = Column(String, nullable=False)
     first_name = Column(String)
     last_name = Column(String)

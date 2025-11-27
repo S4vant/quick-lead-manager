@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr
-from datetime import datetime
+
 
 class LoginSchema(BaseModel):
     email: EmailStr
@@ -9,4 +9,3 @@ class LoginSchema(BaseModel):
 class AuthUser(BaseModel):
     id: int
     email: EmailStr
-    created_at: datetime
