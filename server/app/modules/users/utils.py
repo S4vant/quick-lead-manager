@@ -3,7 +3,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.models.user import User
 from app.models.lead import Lead
-from app.models.project import Project
 from app.modules.users.schemas import UserCreate, UserUpdate
 from passlib.context import CryptContext
 from sqlalchemy.orm import selectinload

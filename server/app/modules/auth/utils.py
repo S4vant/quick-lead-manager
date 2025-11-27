@@ -1,7 +1,10 @@
+
 from passlib.context import CryptContext
 from ..users.utils import pwd_context 
 import secrets
 from starlette.concurrency import run_in_threadpool
+
+
 
 pwd_context = CryptContext(schemes=["argon2"], deprecated="auto")
 
@@ -15,3 +18,4 @@ async def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 def generate_session_token() -> str:
     return secrets.token_urlsafe(32)
+
