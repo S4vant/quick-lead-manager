@@ -1,14 +1,15 @@
 from pydantic import BaseModel
 from datetime import date
+from typing import Optional
 
-class ProjectsTimeSeriesPoint(BaseModel):
-    date: date
-    projects_count: int
+class PeriodStats(BaseModel):
+    period_count: int
+    period_name: str
 
-class LeadsTimeSeriesPoint(BaseModel):
-    date: date
-    leads_count: int
-
-class UsersTimeSeriesPoint(BaseModel):
-    date: date
-    users_count: int
+class MetricsResponse(BaseModel):
+    last_24_hours: int
+    last_week: int
+    last_month: int
+    last_90_days: int
+    last_year: int
+    custom_period: Optional[PeriodStats] = None

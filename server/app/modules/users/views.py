@@ -26,7 +26,7 @@ async def list_users(db: AsyncSession = Depends(get_db), skip: int = 0, limit: i
     users = await utils.get_users(db, skip=skip, limit=limit)
     return users
 
-@router.get("/me")
+@router.get("/me", response_model=UserOut)
 async def get_me(user: AuthUser = Depends(current_user)):
     
     if not user:

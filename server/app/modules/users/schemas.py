@@ -1,5 +1,6 @@
 from pydantic import BaseModel, EmailStr, Field
 from typing import Optional, List
+from datetime import datetime
 
 
 # Базовая схема пользователя
@@ -26,6 +27,7 @@ class UserUpdate(BaseModel):
 class UserOut(UserBase):
     id: int
     is_active: bool
+    created_at: datetime
 
     class Config:
         from_attributes = True
