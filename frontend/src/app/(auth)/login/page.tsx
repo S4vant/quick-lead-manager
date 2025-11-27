@@ -1,47 +1,34 @@
 "use client"
 
-import { CredentialsForm } from "@/components/forms/credentials-form"
-import { CredentialsData } from "@/validation/auth"
-import { useMutation } from "@tanstack/react-query"
-import { LoginData } from "@/types/login-data"
-import { login } from "@/api/auth/login"
-import { User } from "@/types/user"
-import { useRouter } from "next/navigation"
-import { useUserStore } from "@/store/user-store"
-import { toast } from "sonner"
+import { GalleryVerticalEnd } from "lucide-react"
+import Image from "next/image"
+import { LoginForm } from "@/components/forms/login-form"
 
 export default function LoginPage() {
-  const router = useRouter()
-  const { setUser } = useUserStore()
-
-  const { mutate } = useMutation<User, Error, LoginData>({
-    mutationFn: async (data: LoginData) => {
-      return await login(data)
-    },
-    onSuccess: async (data: User) => {
-      router.push("/")
-      setUser(data)
-      toast.success("Успешный вход")
-    },
-    onError: (error) => {
-      toast.error("Ошибка регистрации. Проверьте корректность почты или пароля")
-      console.error(`Возникла ошибка при входе: ${error.message}`)
-    },
-  })
-
-  const onClick = (data: CredentialsData) => {
-    mutate(data)
-  }
-
   return (
-    <div className="px-2 min-h-svh flex flex-col justify-center gap-6">
-      <div className="text-center flex flex-col gap-1">
-        <h1 className="font-bold text-xl">Войти в аккаунт</h1>
-        <p className="text-sm text-muted-foreground">
-          Введите валидную почту и пароль для успешного входа в учетную запись
-        </p>
+    <div className="grid min-h-svh lg:grid-cols-2">
+      <div className="flex flex-col gap-4 p-6 md:p-10">
+        <div className="flex justify-center gap-2 md:justify-start">
+          <a href="#" className="flex items-center gap-2 font-medium">
+            <div className="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-md">
+              <GalleryVerticalEnd className="size-4" />
+            </div>
+            <p className="text-lg font-semibold">Quick Lead Manager</p>
+          </a>
+        </div>
+        <div className="flex flex-1 items-center justify-center">
+          <LoginForm />
+        </div>
       </div>
-      <CredentialsForm buttonTitle="Войти" onSubmit={onClick} />
+      <div className="relative hidden overflow-hidden lg:block">
+        <Image
+          src="/login.jpg"
+          alt="Изображение"
+          priority
+          fill={true}
+          className="min-h-screen w-full"
+        />
+      </div>
     </div>
   )
 }

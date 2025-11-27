@@ -10,14 +10,21 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import { FolderKanban, Home, Search, Settings } from "lucide-react"
+import {
+  CircleQuestionMark,
+  DiamondPlus,
+  FolderKanban,
+  GitPullRequestCreateArrow,
+  LayoutGrid,
+  Settings,
+} from "lucide-react"
 import { ROUTES } from "@/constants/routes"
 
 const items = [
   {
-    label: "Главная",
+    label: "Панель управления",
+    icon: LayoutGrid,
     link: ROUTES.HOME,
-    icon: Home,
   },
   {
     label: "Проекты",
@@ -25,14 +32,27 @@ const items = [
     link: ROUTES.PROJECTS,
   },
   {
-    label: "Поиск",
-    link: "#",
-    icon: Search,
+    label: "Заявки",
+    icon: GitPullRequestCreateArrow,
+    link: ROUTES.LEADS,
   },
   {
-    label: "Настройки",
+    label: "Интеграции",
+    icon: DiamondPlus,
     link: "#",
+  },
+]
+
+const footerItems = [
+  {
+    label: "Настройки",
     icon: Settings,
+    link: ROUTES.HOME,
+  },
+  {
+    label: "Помощь и поддержка",
+    icon: CircleQuestionMark,
+    link: ROUTES.PROJECTS,
   },
 ]
 
@@ -61,7 +81,24 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter></SidebarFooter>
+      <SidebarFooter>
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {footerItems.map((item) => (
+                <SidebarMenuItem key={item.label}>
+                  <SidebarMenuButton asChild>
+                    <a href={item.link}>
+                      <item.icon />
+                      <span>{item.label}</span>
+                    </a>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarFooter>
     </Sidebar>
   )
 }

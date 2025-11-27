@@ -10,7 +10,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form"
-import { FormLayout } from "@/components/forms/form-layout"
 import { Input } from "@/components/ui/input"
 import {
   InputGroup,
@@ -20,6 +19,7 @@ import {
 import { Eye, EyeClosed } from "lucide-react"
 import Link from "next/link"
 import { ROUTES } from "@/constants/routes"
+import { Button } from "@/components/ui/button"
 
 interface CredentialsFormProps {
   buttonTitle: string
@@ -39,8 +39,8 @@ export function CredentialsForm({
 
   return (
     <Form {...form}>
-      <FormLayout
-        buttonText={buttonTitle}
+      <form
+        className="flex flex-col gap-4"
         onSubmit={form.handleSubmit(onSubmit)}
       >
         <FormField
@@ -79,6 +79,7 @@ export function CredentialsForm({
             </FormItem>
           )}
         />
+        <Button type="submit">{buttonTitle}</Button>
 
         <div className="text-center text-sm text-muted-foreground">
           Нет аккаунта?{" "}
@@ -86,7 +87,7 @@ export function CredentialsForm({
             Зарегистрироваться
           </Link>
         </div>
-      </FormLayout>
+      </form>
     </Form>
   )
 }
