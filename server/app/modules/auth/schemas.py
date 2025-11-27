@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr
-
+from app.modules.users.schemas import UserOut, UserCreate
 
 class LoginSchema(BaseModel):
     email: EmailStr

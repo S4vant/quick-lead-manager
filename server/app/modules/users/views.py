@@ -11,27 +11,13 @@ from app.modules.auth.schemas import AuthUser
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
-@router.post("/", response_model=UserOut, status_code=status.HTTP_201_CREATED)
-async def create_user_endpoint(data: UserCreate, db: AsyncSession = Depends(get_db)):
-
-    existing = await utils.get_user_by_email(db, data.email)
-    if existing:
-        raise HTTPException(status_code=400, detail="User with this email already exists")
-    user = await utils.create_user(db, data)
-    print("Created user:", user.email, user.id, user.password_hash)
-    return user
 
 @router.get("/", response_model=list[UserOut])
 async def list_users(db: AsyncSession = Depends(get_db), skip: int = 0, limit: int = 50):
     users = await utils.get_users(db, skip=skip, limit=limit)
     return users
 
-@router.get("/me")
-async def get_me(user: AuthUser = Depends(current_user)):
-    
-    if not user:
-        raise HTTPException(404, "User not found")
-    return user
+
 
 @router.get("/{user_id}", response_model=UserOut)
 async def get_user_endpoint(user_id: int, db: AsyncSession = Depends(get_db)):
