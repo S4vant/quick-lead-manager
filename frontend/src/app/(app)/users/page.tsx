@@ -1,6 +1,6 @@
 "use client"
 
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { findAllUsers } from "@/api/users/find-all"
 import {
   Table,
@@ -38,6 +38,10 @@ import {
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
+import { useState } from "react"
+import { Project } from "@/types/project"
+import { Operator } from "@/types/operator"
+import { User } from "@/types/user"
 
 export default function UsersPage() {
   const { data, isError, isLoading } = useQuery({
@@ -45,9 +49,44 @@ export default function UsersPage() {
     queryFn: findAllUsers,
   })
 
-  if (isLoading) return <div>Загрузка страницы...</div>
+  const queryClient = useQueryClient()
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [firstName, setFirstName] = useState("")
+  const [lastName, setLastName] = useState("")
+  const [isOpen, setIsOpen] = useState(false)
 
+  if (isLoading) return <div>Загрузка страницы...</div>
   if (isError || !data) return <div>Ошибка загрузки...</div>
+
+  const handleCreateProject = (
+    email: string,
+    firstName: string,
+    lastName: string
+  ) => {
+    const newUser: User = {
+      id: Date.now(),
+      email,
+      first_name: firstName,
+      last_name: lastName,
+      avatar_url: null,
+      role: "operator",
+    }
+
+    queryClient.setQueryData<User[]>(["users"], (prev) => {
+      if (!prev) return [newUser]
+      return [...prev, newUser]
+    })
+
+    setIsOpen(false)
+  }
+
+  const handleDeleteUser = (id: number) => {
+    queryClient.setQueryData<User[]>(["users"], (prev) => {
+      if (!prev) return prev
+      return prev.filter((user) => user.id !== id)
+    })
+  }
 
   return (
     <div>
@@ -56,7 +95,7 @@ export default function UsersPage() {
         data-testid="header"
       >
         <h1 className="text-2xl font-semibold">Список пользователей</h1>
-        <Dialog>
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
           <DialogTrigger asChild>
             <Button variant="outline">
               <Plus />
@@ -73,26 +112,43 @@ export default function UsersPage() {
             <div className="grid gap-4">
               <div className="grid gap-3">
                 <Label>Почта</Label>
-                <Input placeholder="example@example.com" />
+                <Input
+                  placeholder="example@example.com"
+                  onChange={(current) => setEmail(current.target.value)}
+                />
               </div>
               <div className="grid gap-3">
                 <Label>Пароль</Label>
-                <Input placeholder="******" type="password" />
+                <Input
+                  placeholder="******"
+                  type="password"
+                  onChange={(current) => setPassword(current.target.value)}
+                />
               </div>
               <div className="grid gap-3">
                 <Label>Имя</Label>
-                <Input placeholder="Иван" />
+                <Input
+                  placeholder="Иван"
+                  onChange={(current) => setFirstName(current.target.value)}
+                />
               </div>
               <div className="grid gap-3">
                 <Label>Фамилия</Label>
-                <Input placeholder="Иванов" />
+                <Input
+                  placeholder="Иванов"
+                  onChange={(current) => setLastName(current.target.value)}
+                />
               </div>
             </div>
             <DialogFooter>
               <DialogClose asChild>
                 <Button variant="outline">Cancel</Button>
               </DialogClose>
-              <Button>Save changes</Button>
+              <Button
+                onClick={() => handleCreateProject(email, firstName, lastName)}
+              >
+                Save changes
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -114,9 +170,9 @@ export default function UsersPage() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {data.map((user) => (
+          {data.map((user, i) => (
             <TableRow key={user.id}>
-              <TableCell className="font-medium">{user.id}</TableCell>
+              <TableCell className="font-medium">{i + 1}</TableCell>
               <TableCell>
                 {user.first_name} {user.last_name}
               </TableCell>
@@ -178,13 +234,16 @@ export default function UsersPage() {
                               <DialogClose asChild>
                                 <Button variant="outline">Cancel</Button>
                               </DialogClose>
-                              <Button>Save changes</Button>
+                              <Button>Сохранить изменения</Button>
                             </DialogFooter>
                           </DialogContent>
                         </Dialog>
                       </DropdownMenuItem>
                       <Separator />
-                      <DropdownMenuItem className="text-destructive">
+                      <DropdownMenuItem
+                        className="text-destructive"
+                        onClick={() => handleDeleteUser(user.id)}
+                      >
                         Удалить
                       </DropdownMenuItem>
                     </DropdownMenuContent>
