@@ -6,7 +6,7 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine, AsyncSession
 
 from alembic import context
-from app.core.config import settings  # поправь путь если у тебя иначе
+from app.core.config import settings 
 from app.core.db import Base  # база всех моделей
 from app import models
 from migrations.seed import seed_base_roles
@@ -22,7 +22,7 @@ if config.config_file_name is not None:
 # Metadata for autogenerate
 target_metadata = Base.metadata
 
-# ----------- ASYNC ------------
+
 def get_url():
     return settings.DATABASE_URL
 
