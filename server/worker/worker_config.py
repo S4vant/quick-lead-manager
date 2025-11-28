@@ -30,5 +30,5 @@ class Settings(BaseSettings):
     def RABBIT_URL(self) -> str:
         """Генерируем корректный URL RabbitMQ в зависимости от окружения."""
         host = "rabbitmq" if self.running_in_docker() else "localhost"
-        return f"amqp://username:password@{host}:5672/"
+        return f"amqp://username:password@localhost:5672/"
 settings = Settings()

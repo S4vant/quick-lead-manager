@@ -18,7 +18,7 @@ from app.modules.auth.service import (
 router = APIRouter(tags=["Auth"], prefix="/auth")
 
 
-@router.post("/", response_model=UserOut, status_code=status.HTTP_201_CREATED)
+@router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 async def register(data: UserCreate, db: AsyncSession = Depends(get_db)):
 
     existing = await utils.get_user_by_email(db, data.email)

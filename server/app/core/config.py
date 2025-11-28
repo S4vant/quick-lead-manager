@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     POSTGRES_USER: str
     POSTGRES_PASSWORD: str
     POSTGRES_DB: str
-    CORS_ORIGINS: list[str] = ["http://localhost:3000", "*"]
+    CORS_ORIGINS: list[str] = ["http://localhost:3000", "http://client:3000", "http://127.0.0.1:3000"]
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
     POSTGRES_HOST: str = "localhost"

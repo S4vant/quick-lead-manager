@@ -43,6 +43,9 @@ services:
       context: .
       dockerfile: worker/worker.Dockerfile
     container_name: lead_worker
+    env_file:
+      - .env
+
     volumes:
       - worker_data:/var/lib/worker/data
     
@@ -60,6 +63,16 @@ services:
       RABBITMQ_DEFAULT_PASS: password
     volumes:
       - "rabbitmq_data:/var/lib/rabbitmq"
+    networks:
+      - hakaton-network
+
+  client:
+    container_name: nextjs_app
+    build: ./../frontend/.
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
     networks:
       - hakaton-network
 
