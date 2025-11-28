@@ -20,6 +20,7 @@ import plural from "plural-ru"
 import { Label } from "@/components/ui/label"
 import { useState } from "react"
 import { ProjectSheet } from "@/components/projects/project-sheet"
+import { useQueryClient } from "@tanstack/react-query"
 
 interface ProjectsTableProps {
   projects: Project[]
@@ -28,6 +29,7 @@ interface ProjectsTableProps {
 export function ProjectsTable({ projects }: ProjectsTableProps) {
   const [openSheet, setOpenSheet] = useState(false)
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
+  const queryClient = useQueryClient()
 
   return (
     <>
@@ -121,6 +123,12 @@ export function ProjectsTable({ projects }: ProjectsTableProps) {
         project={selectedProject}
         isOpen={openSheet}
         onOpenChange={setOpenSheet}
+        onChangeStatus={(id, status) => {
+          queryClient.setQueryData<Project[]>(["projects"], (prev) => {
+            if (!prev) return []
+            return prev.map((p) => (p.id === id ? { ...p, status } : p))
+          })
+        }}
       />
     </>
   )
