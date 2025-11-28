@@ -82,5 +82,6 @@ async def current_user(
 
     return AuthUser(
         id=session.user.id,
-        email=session.user.email
+        email=session.user.email,
+        created_at=session.user.created_at
     )
