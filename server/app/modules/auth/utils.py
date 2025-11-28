@@ -32,6 +32,7 @@ async def create_user(db: AsyncSession, data: UserCreate):
             last_name=data.last_name,
             role_id=data.role_id,
             is_active=True,
+            created_at=data.created_at
         )
         print("Creating user in DB:", user.email, user.password_hash, flush=True)
 
