@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Boolean, ForeignKey
+from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, DateTime, func
 from sqlalchemy.orm import relationship
 from app.core.db import Base
 
@@ -13,6 +13,7 @@ class User(Base):
     last_name = Column(String)
     role_id = Column(Integer, ForeignKey("roles.id"), nullable=False)
     is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, server_default=func.now())
 
     role = relationship("Role", back_populates="users")
 

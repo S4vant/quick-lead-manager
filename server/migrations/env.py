@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine, AsyncSessio
 
 from alembic import context
 from app.core.config import settings  # поправь путь если у тебя иначе
-from app.core.db import Base       # база всех моделей
+from app.core.db import Base  # база всех моделей
 from app import models
 from migrations.seed import seed_base_roles
 print("Database URL for migrations:", settings.DATABASE_URL)
@@ -21,7 +21,6 @@ if config.config_file_name is not None:
 
 # Metadata for autogenerate
 target_metadata = Base.metadata
-
 
 # ----------- ASYNC ------------
 def get_url():
