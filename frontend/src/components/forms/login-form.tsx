@@ -7,6 +7,8 @@ import { toast } from "sonner"
 import { CredentialsData } from "@/validation/auth"
 import { useRouter } from "next/navigation"
 import { useUserStore } from "@/store/user-store"
+import Link from "next/link"
+import { ROUTES } from "@/constants/routes"
 
 export function LoginForm() {
   const router = useRouter()
@@ -40,6 +42,12 @@ export function LoginForm() {
         </p>
       </div>
       <CredentialsForm buttonTitle="Войти" onSubmit={onClick} />
+      <div className="text-center text-sm text-muted-foreground">
+        Нет аккаунта?{" "}
+        <Link href={ROUTES.REGISTER} className="underline">
+          Зарегистрироваться
+        </Link>
+      </div>
     </div>
   )
 }

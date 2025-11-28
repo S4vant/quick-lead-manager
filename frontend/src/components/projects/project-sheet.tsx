@@ -75,10 +75,12 @@ export function ProjectSheet({
         </div>
         <SheetFooter>
           <div className="grid grid-cols-2 gap-2">
-            <Button type="submit">Редактировать</Button>
             <SheetClose asChild>
               <Button variant="outline">Закрыть</Button>
             </SheetClose>
+            <Button type="submit" variant="destructive">
+              Удалить
+            </Button>
           </div>
         </SheetFooter>
       </SheetContent>

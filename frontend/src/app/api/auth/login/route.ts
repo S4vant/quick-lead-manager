@@ -4,9 +4,9 @@ import { v4 as uuidv4 } from "uuid"
 
 interface UserResponseDto {
   email: string
-  firstName: string
-  lastName: string | null
-  avatarUrl: string | null
+  first_name: string
+  last_name: string | null
+  avatar_url: string | null
 }
 
 interface LoginDto {
@@ -14,7 +14,7 @@ interface LoginDto {
   password: string
 }
 
-export async function POST(req: Request, res: Response) {
+export async function POST(req: Request) {
   const body: LoginDto = await req.json()
   const { email, password } = body
 
@@ -44,9 +44,9 @@ export async function POST(req: Request, res: Response) {
 
   const newUser: UserResponseDto = {
     email,
-    firstName: faker.person.firstName(),
-    lastName: faker.person.lastName(),
-    avatarUrl: faker.image.avatarGitHub(),
+    first_name: faker.person.firstName(),
+    last_name: faker.person.lastName(),
+    avatar_url: faker.image.avatarGitHub(),
   }
 
   return new Response(JSON.stringify(newUser), {

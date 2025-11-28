@@ -4,12 +4,13 @@ import { StatusCodes } from "http-status-codes"
 
 interface UserResponseDto {
   email: string
-  firstName: string
-  lastName: string | null
-  avatarUrl: string | null
+  first_name: string
+  last_name: string | null
+  avatar_url: string | null
+  role: "client" | "operator" | "admin"
 }
 
-export async function GET(request: Request) {
+export async function GET() {
   const cookieStore = await cookies()
   const token = cookieStore.get("SESSIONID")?.value
 
@@ -26,10 +27,10 @@ export async function GET(request: Request) {
 
   const user: UserResponseDto = {
     email: faker.internet.email(),
-    firstName: faker.person.firstName(),
-    lastName: faker.person.lastName(),
-    avatarUrl: faker.image.avatarGitHub(),
-    // avatarUrl: null,
+    first_name: faker.person.firstName(),
+    last_name: faker.person.lastName(),
+    avatar_url: faker.image.avatarGitHub(),
+    role: faker.helpers.arrayElement(["client", "operator", "admin"]),
   }
 
   return new Response(JSON.stringify(user), {
