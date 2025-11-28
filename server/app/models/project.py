@@ -10,6 +10,7 @@ class Project(Base):
     name = Column(String, nullable=False)
     api_key = Column(String, unique=True, nullable=False, index=True)
     description = Column(String)
+    status = Column(String, nullable=False, default="active")
     created_at = Column(DateTime, server_default=func.now())
 
     users = relationship(

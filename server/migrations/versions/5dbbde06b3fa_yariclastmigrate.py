@@ -29,10 +29,11 @@ def upgrade() -> None:
     # sa.UniqueConstraint('code')
     # )
     op.create_table('projects',
-    sa.Column('id', sa.Integer(), nullable=False),
+                    sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('name', sa.String(), nullable=False),
     sa.Column('api_key', sa.String(), nullable=False),
     sa.Column('description', sa.String(), nullable=True),
+    sa.Column('status', sa.String(), nullable=False, server_default='active'),
     sa.Column('created_at', sa.DateTime(), server_default=sa.text('now()'), nullable=True),
     sa.PrimaryKeyConstraint('id')
     )
