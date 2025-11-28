@@ -16,10 +16,12 @@ async def create_lead(data: LeadCreate, db: AsyncSession = Depends(get_db)):
     Публикуем лид в очередь RabbitMQ для асинхронной обработки воркером
     """
     try:
-
         await publish_lead(data.model_dump())
         return {"message": "Lead queued"}  # опционально можно вернуть что-то вроде ID
-
+        lead_obj, project = await utils.create_lead(db, data)
+        return LeadOut(
+            **lead_obj.__dict__,
+            project=project)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
