@@ -31,5 +31,9 @@ class Settings(BaseSettings):
             f"postgresql+asyncpg://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}"
             f"@{host}:{port}/{self.POSTGRES_DB}"
         )
-    
+    @property
+    def RABBIT_URL(self) -> str:
+        """Генерируем корректный URL RabbitMQ в зависимости от окружения."""
+        host = "rabbitmq" if self.running_in_docker() else "localhost"
+        return f"amqp://username:password@{host}:5672/"
 settings = Settings()

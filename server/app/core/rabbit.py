@@ -2,7 +2,8 @@
 import aio_pika
 import asyncio
 import json
-RABBIT_URL = "amqp://username:password@localhost:5672/"
+from app.core.config import settings
+RABBIT_URL = settings.RABBIT_URL
 QUEUE_NAME = "leads"
 
 async def get_connection():

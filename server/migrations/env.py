@@ -1,7 +1,7 @@
 import asyncio
 from logging.config import fileConfig
 
-from sqlalchemy import pool
+from sqlalchemy import engine_from_config, pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine, AsyncSession
 
@@ -9,7 +9,7 @@ from alembic import context
 from app.core.config import settings  # поправь путь если у тебя иначе
 from app.core.db import Base       # база всех моделей
 from app import models
-from app.modules.roles.utils import seed_base_roles
+from migrations.seed import seed_base_roles
 print("Database URL for migrations:", settings.DATABASE_URL)
 
 # Alembic Config object
@@ -27,46 +27,50 @@ target_metadata = Base.metadata
 def get_url():
     return settings.DATABASE_URL
 
-
-async def run_migrations_online():
-    connectable = create_async_engine(
-        get_url(),
-        future=True,
-        poolclass=pool.NullPool,
-    )
-
-    async with connectable.connect() as connection:
-
-        
-
-        # Запускаем миграции
-        await connection.run_sync(do_run_migrations)
-        # Создаем сессию, привязанную к connection
-        async with AsyncSession(bind=connection) as session:
-            await seed_base_roles(session)
-
-    await connectable.dispose()
-    
-
-def do_run_migrations(connection: Connection):
-    """SYNC function called inside async context."""
+def make_sync_url(async_url: str) -> str:
+    return async_url.replace("+asyncpg", "+psycopg2")
+def run_migrations_offline():
+    """Запуск миграций в оффлайн-режиме."""
+    url = get_url()
     context.configure(
-        connection=connection,
+        url=url,
         target_metadata=target_metadata,
+        literal_binds=True,
         compare_type=True,
-        compare_server_default=True,
     )
 
     with context.begin_transaction():
         context.run_migrations()
 
 
-def run_async_migrations():
-    asyncio.run(run_migrations_online())
+def run_migrations_online():
+    """Запуск миграций в онлайн-режиме."""
+    configuration = config.get_section(config.config_ini_section)
+    configuration["sqlalchemy.url"] = make_sync_url(get_url())
+
+    connectable = engine_from_config(
+        configuration,
+        prefix="sqlalchemy.",
+        poolclass=pool.NullPool,
+    )
+
+    with connectable.connect() as connection:
+        context.configure(
+            connection=connection,
+            target_metadata=target_metadata,
+            compare_type=True,
+        )
+
+        with context.begin_transaction():
+            context.run_migrations()
+
+        # --- СИДИРУЕМ БАЗОВЫЕ РОЛИ ---
+        # seed_base_roles(connection)
+
+    connectable.dispose()
 
 
-# Alembic entrypoint
 if context.is_offline_mode():
-    raise RuntimeError("Offline mode is not supported with async migrations.")
+    run_migrations_offline()
 else:
-    run_async_migrations()
+    run_migrations_online()

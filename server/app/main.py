@@ -1,8 +1,10 @@
 from fastapi import FastAPI
 from app.core.config import settings
 from app.api.v1 import api_router
+from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi.middleware.cors import CORSMiddleware  
 from app.core.rabbit import get_connection
+from migrations.seed import seed_base_roles
 
 app = FastAPI(title="Quick Lead Manager API")
 
