@@ -94,6 +94,21 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['user_id'], ['users.id'], ),
     sa.PrimaryKeyConstraint('user_id', 'project_id')
     )
+    op.execute("""
+        INSERT INTO roles (id, name) VALUES
+            (1, 'admin'),
+            (2, 'manager'),
+            (3, 'user')
+        ON CONFLICT (id) DO NOTHING;
+    """)
+    op.execute("""
+        SELECT setval(
+            pg_get_serial_sequence('roles', 'id'),
+            COALESCE((SELECT MAX(id) FROM roles), 1),
+            true
+        );
+    """)
+    
     # ### end Alembic commands ###
 
 

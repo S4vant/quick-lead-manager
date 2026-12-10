@@ -15,36 +15,39 @@ async def create_lead(db: AsyncSession, data: LeadCreate) -> tuple[Lead, Project
     return lead, ProjectSchema(id=project.id, name=project.name)
 
 async def get_leads(
-        db: AsyncSession,
-        skip: int = 0,
-        limit: int = 100,
-        name: Optional[str] = None,
-        email: Optional[str] = None,
-        phone: Optional[str] = None,
-        status: Optional[str] = None,
-        project_id: Optional[int] = None
+    db: AsyncSession,
+    skip: int = 0,
+    limit: int = 100,
+    name: Optional[str] = None,
+    email: Optional[str] = None,
+    phone: Optional[str] = None,
+    status: Optional[str] = None,
+    project_id: Optional[int] = None,
 ) -> List[tuple[Lead, ProjectSchema]]:
-
     query = select(Lead, ProjectModel).join(ProjectModel, Lead.project_id == ProjectModel.id)
     filters = []
-    if name:
-        filters.append(Lead.name.ilike(f"%{name}%"))
-    if email:
-        filters.append(Lead.email.ilike(f"%{email}%"))
-    if phone:
-        filters.append(Lead.phone.ilike(f"%{phone}%"))
-    if status:
-        filters.append(Lead.status == status)
-    if project_id:
-        filters.append(Lead.project_id == project_id)
-    if filters:
-        query = query.where(or_(*filters))
 
-    result = await db.execute(query.offset(skip).limit(limit))
+    if name and name.strip():
+        filters.append(Lead.name.ilike(f"%{name.strip()}%"))
+    if email and email.strip():
+        filters.append(Lead.email.ilike(f"%{email.strip()}%"))
+    if phone and phone.strip():
+        filters.append(Lead.phone.ilike(f"%{phone.strip()}%"))
+    if status and status.strip():
+        filters.append(Lead.status == status.strip())
+    if project_id is not None:
+        filters.append(Lead.project_id == project_id)
+
+    if filters:
+        query = query.where(*filters)
+
+    query = query.order_by(Lead.id.desc()).offset(skip).limit(limit)
+    result = await db.execute(query)
     return [
         (lead, ProjectSchema(id=project.id, name=project.name))
         for lead, project in result.all()
     ]
+
 
 async def get_lead(db: AsyncSession, lead_id: int) -> Optional[Lead]:
     result = await db.execute(select(Lead).where(Lead.id == lead_id))

@@ -15,7 +15,7 @@ class User(Base):
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, server_default=func.now())
 
-    role = relationship("Role", back_populates="users")
+    role = relationship("Role", back_populates="users", lazy="selectin")
 
     projects = relationship(
         "Project",
@@ -24,4 +24,4 @@ class User(Base):
         lazy="selectin"
     )
 
-    sessions = relationship("Session", back_populates="user")
+    sessions = relationship("Session", back_populates="user", lazy="selectin")

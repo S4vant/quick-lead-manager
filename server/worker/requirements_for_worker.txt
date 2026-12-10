@@ -1,5 +1,5 @@
 aio_pika
-sqlalchemy
+sqlalchemy[asyncio]
 pydantic
 pydantic[email]
 pydantic_settings

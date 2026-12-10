@@ -1,5 +1,7 @@
 from fastapi import APIRouter, Depends, Response, Cookie, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from app.models.role import Role
 from datetime import datetime
 
 from app.core.db import get_db
@@ -20,12 +22,16 @@ router = APIRouter(tags=["Auth"], prefix="/auth")
 
 @router.post("/", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 async def register(data: UserCreate, db: AsyncSession = Depends(get_db)):
-
     existing = await utils.get_user_by_email(db, data.email)
     if existing:
         raise HTTPException(status_code=400, detail="User with this email already exists")
+
+    role_id = getattr(data, "role_id", 3)
+    role_exists = await db.scalar(select(Role.id).where(Role.id == role_id))
+    if not role_exists:
+        raise HTTPException(status_code=400, detail="Role not found")
+
     user = await utils.create_user(db, data)
-    print("Created user:", user.email, user.id, user.password_hash)
     return user
 
 

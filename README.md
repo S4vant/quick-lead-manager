@@ -1,5 +1,23 @@
 # quick-lead-manager API
 
+## Переменные окружения
+
+Все параметры разработки хранятся в едином файле `.env` в корне проекта. Backend и worker читают его напрямую при локальном запуске; Docker Compose передает его сервисам автоматически. Frontend загружает тот же файл из корня проекта, включая `NEXT_PUBLIC_BACKEND_URL`.
+
+Перед запуском проверьте значения в корневом `.env`, затем запустите backend-сервисы командой:
+
+```bash
+docker compose up --build
+```
+
+Для запуска frontend локально:
+
+```bash
+cd frontend
+bun install
+bun run dev
+```
+
 ## Пользователи
 - `POST /api/v1/users/ - Создать пользователя`
 - `GET /api/v1/users/ - Список пользователей`

@@ -16,15 +16,14 @@ async def create_lead(data: LeadCreate, db: AsyncSession = Depends(get_db)):
     Публикуем лид в очередь RabbitMQ для асинхронной обработки воркером
     """
     try:
-<<<<<<< HEAD
-        await publish_lead(data.model_dump())
-        return {"message": "Lead queued"}  # опционально можно вернуть что-то вроде ID
-=======
+        project_id = getattr(data, "project_id")
+        project_exist = await db.scalar(select(ProjectModel).where(ProjectModel.id == project_id))
+        if project_exist is None:
+            raise HTTPException(status_code=400, detail="Project not found")
         lead_obj, project = await utils.create_lead(db, data)
         return LeadOut(
             **lead_obj.__dict__,
             project=project)
->>>>>>> 4d7651adf287f463ea0a29e1def808f9cfcd9db0
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 

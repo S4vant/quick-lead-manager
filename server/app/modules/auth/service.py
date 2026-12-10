@@ -15,7 +15,6 @@ from app.modules.auth.schemas import AuthUser
 
 SESSION_LIFETIME = timedelta(days=7)
 
-
 async def authenticate_user(db: AsyncSession, email: str, password: str):
     q = select(User).where(User.email == email)
     result = await db.execute(q)
@@ -29,7 +28,6 @@ async def authenticate_user(db: AsyncSession, email: str, password: str):
         return None
 
     return user
-
 
 async def create_session(db: AsyncSession, user_id: int) -> str:
     token = generate_session_token()

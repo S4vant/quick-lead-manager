@@ -45,7 +45,7 @@ async def main():
                         data = json.loads(message.body.decode())
                     except json.JSONDecodeError as e:
                         print("Failed to decode message:", e)
-                        continue  # пропускаем это сообщение
+                        continue  
                     await save_lead(data)
 
 if __name__ == "__main__":
