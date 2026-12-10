@@ -9,6 +9,7 @@ from passlib.context import CryptContext
 from starlette.concurrency import run_in_threadpool
 from typing import Optional
 from sqlalchemy import select
+from datetime import datetime
 
 pwd_context = CryptContext(
     schemes=["argon2"],
@@ -32,6 +33,7 @@ async def create_user(db: AsyncSession, data: UserCreate):
             last_name=data.last_name,
             role_id=data.role_id,
             is_active=True,
+            created_at=datetime.now()
         )
         print("Creating user in DB:", user.email, user.password_hash, flush=True)
 

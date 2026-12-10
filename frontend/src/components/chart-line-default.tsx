@@ -21,17 +21,17 @@ import {
 export const description = "A line chart"
 
 const chartData = [
-  { month: "January", desktop: 186 },
-  { month: "February", desktop: 305 },
-  { month: "March", desktop: 237 },
-  { month: "April", desktop: 73 },
-  { month: "May", desktop: 209 },
-  { month: "June", desktop: 214 },
+  { month: "Январь", users: 186 },
+  { month: "Февраль", users: 305 },
+  { month: "Март", users: 237 },
+  { month: "Апрель", users: 73 },
+  { month: "Май", users: 209 },
+  { month: "Июнь", users: 214 },
 ]
 
 const chartConfig = {
-  desktop: {
-    label: "Desktop",
+  users: {
+    label: "users",
     color: "var(--chart-1)",
   },
 } satisfies ChartConfig
@@ -40,8 +40,8 @@ export function ChartLineDefault() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Line Chart</CardTitle>
-        <CardDescription>January - June 2024</CardDescription>
+        <CardTitle>Статистика по пользователям</CardTitle>
+        <CardDescription>Январь - Июль 2025</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig}>
@@ -66,9 +66,9 @@ export function ChartLineDefault() {
               content={<ChartTooltipContent hideLabel />}
             />
             <Line
-              dataKey="desktop"
+              dataKey="users"
               type="natural"
-              stroke="var(--color-desktop)"
+              stroke="var(--color-users)"
               strokeWidth={2}
               dot={false}
             />
@@ -77,10 +77,10 @@ export function ChartLineDefault() {
       </CardContent>
       <CardFooter className="flex-col items-start gap-2 text-sm">
         <div className="flex gap-2 leading-none font-medium">
-          Trending up by 5.2% this month <TrendingUp className="h-4 w-4" />
+          Кол-во зарегистрировавшихся пользователей
         </div>
         <div className="text-muted-foreground leading-none">
-          Showing total visitors for the last 6 months
+          Показывает статистику за последние 6 месяцев
         </div>
       </CardFooter>
     </Card>

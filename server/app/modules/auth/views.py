@@ -20,7 +20,7 @@ from app.modules.auth.service import (
 router = APIRouter(tags=["Auth"], prefix="/auth")
 
 
-@router.post("/", response_model=UserOut, status_code=status.HTTP_201_CREATED)
+@router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 async def register(data: UserCreate, db: AsyncSession = Depends(get_db)):
     existing = await utils.get_user_by_email(db, data.email)
     if existing:
@@ -50,10 +50,11 @@ async def login(data: LoginSchema, response: Response, db: AsyncSession = Depend
         key="session_id",
         value=token,
         httponly=True,
-        samesite="lax",   # dev: "lax" или "none" в связке с secure
-        secure=False,     # в dev -> False, в проде -> True + https
+        samesite="none",   # dev: "lax" или "none" в связке с secure
+        secure=True,     # в dev -> False, в проде -> True + https
         max_age=7*24*60*60,
-        path="/"
+        path="/",
+        domain=None
     )
 
     # можно вернуть dict — cookie уже установлена в response

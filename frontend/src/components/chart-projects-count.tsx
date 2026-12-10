@@ -35,12 +35,12 @@ const chartConfig = {
   },
 } satisfies ChartConfig
 
-export function ChartRadialText() {
+export function ChartProjectsCount() {
   return (
     <Card className="flex flex-col">
       <CardHeader className="items-center pb-0">
-        <CardTitle>Radial Chart - Text</CardTitle>
-        <CardDescription>January - June 2024</CardDescription>
+        <CardTitle>Созданные проекты</CardTitle>
+        <CardDescription>Январь - Июль 2025</CardDescription>
       </CardHeader>
       <CardContent className="flex-1 pb-0">
         <ChartContainer
@@ -85,7 +85,7 @@ export function ChartRadialText() {
                           y={(viewBox.cy || 0) + 24}
                           className="fill-muted-foreground"
                         >
-                          Visitors
+                          Проекты
                         </tspan>
                       </text>
                     )
@@ -98,10 +98,10 @@ export function ChartRadialText() {
       </CardContent>
       <CardFooter className="flex-col gap-2 text-sm">
         <div className="flex items-center gap-2 leading-none font-medium">
-          Trending up by 5.2% this month <TrendingUp className="h-4 w-4" />
+          Общее количество созданных проектов
         </div>
         <div className="text-muted-foreground leading-none">
-          Showing total visitors for the last 6 months
+          Показывает статистику за последние 6 месяцев
         </div>
       </CardFooter>
     </Card>

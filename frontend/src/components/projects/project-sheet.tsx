@@ -17,12 +17,14 @@ interface ProjectSheetProps {
   project: Project | null
   isOpen: boolean
   onOpenChange: (open: boolean) => void
+  onChangeStatus: (id: number, status: Project["status"]) => void
 }
 
 export function ProjectSheet({
   project,
   isOpen,
   onOpenChange,
+  onChangeStatus,
 }: ProjectSheetProps) {
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
@@ -35,7 +37,7 @@ export function ProjectSheet({
         </SheetHeader>
         <div className="grid flex-1 auto-rows-min gap-6 px-4">
           <div className="flex items-center gap-2">
-            <Label>История статусов: </Label>
+            <Label>Статус: </Label>
             <p className="text-xs font-semibold">{project?.status}</p>
           </div>
           <div className="flex items-center gap-2">
@@ -73,16 +75,32 @@ export function ProjectSheet({
             </p>
           </div>
         </div>
-        <SheetFooter>
-          <div className="grid grid-cols-2 gap-2">
-            <SheetClose asChild>
-              <Button variant="outline">Закрыть</Button>
-            </SheetClose>
-            <Button type="submit" variant="destructive">
-              Удалить
-            </Button>
-          </div>
-        </SheetFooter>
+        {project?.status === "Ожидание" && (
+          <SheetFooter>
+            <div className="grid grid-cols-2 gap-2">
+              <SheetClose asChild>
+                <Button
+                  variant="destructive"
+                  onClick={() =>
+                    project && onChangeStatus(project.id, "Отклонено")
+                  }
+                >
+                  Отклонить
+                </Button>
+              </SheetClose>
+              <SheetClose asChild>
+                <Button
+                  variant="default"
+                  onClick={() =>
+                    project && onChangeStatus(project.id, "Подтверждено")
+                  }
+                >
+                  Принять
+                </Button>
+              </SheetClose>
+            </div>
+          </SheetFooter>
+        )}
       </SheetContent>
     </Sheet>
   )
