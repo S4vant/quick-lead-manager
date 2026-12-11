@@ -85,15 +85,18 @@ jobs:
             throw "Deployment .env file is missing at $deployPath"
           }
 
-          $branch = git -C $deployPath branch --show-current
-          if ($LASTEXITCODE -ne 0 -or $branch -ne "main") {
-            throw "Deployment checkout must be on branch main"
+          $branch = git -c "safe.directory=$deployPath" -C $deployPath branch --show-current
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not read the deployment checkout branch"
+          }
+          if ($branch -ne "main") {
+            throw "Deployment checkout is on branch '$branch'; expected 'main'"
           }
 
-          git -C $deployPath fetch origin main
+          git -c "safe.directory=$deployPath" -C $deployPath fetch origin main
           if ($LASTEXITCODE -ne 0) { throw "Git fetch failed" }
 
-          git -C $deployPath pull --ff-only origin main
+          git -c "safe.directory=$deployPath" -C $deployPath pull --ff-only origin main
           if ($LASTEXITCODE -ne 0) { throw "Git fast-forward failed" }
 
           docker compose --project-directory $deployPath config --quiet
