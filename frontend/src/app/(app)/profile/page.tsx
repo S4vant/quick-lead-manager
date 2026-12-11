@@ -5,9 +5,12 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useUserStore } from "@/store/user-store"
 import { Button } from "@/components/ui/button"
 import { Pencil } from "lucide-react"
+import { useState } from "react"
+import { ProfileDialog } from "@/components/users/profile-dialog"
 
 export default function ProfilePage() {
   const { user } = useUserStore()
+  const [open, setOpen] = useState(false)
 
   return (
     <div>
@@ -21,7 +24,9 @@ export default function ProfilePage() {
                   {user?.avatar_url && (
                     <AvatarImage src={user.avatar_url} alt="Профиль" />
                   )}
-                  <AvatarFallback>{user?.first_name[0]}</AvatarFallback>
+                  <AvatarFallback>
+                    {user?.first_name?.[0] ?? user?.email?.[0] ?? "П"}
+                  </AvatarFallback>
                 </Avatar>
                 <div>
                   <p className="font-semibold leading-none">
@@ -36,7 +41,7 @@ export default function ProfilePage() {
                   </span>
                 </div>
               </div>
-              <Button variant="outline">
+              <Button variant="outline" onClick={() => setOpen(true)}>
                 <Pencil /> Редактировать
               </Button>
             </div>
@@ -45,7 +50,7 @@ export default function ProfilePage() {
         <Card className="gap-2">
           <CardHeader className="flex justify-between items-center">
             <CardTitle>Персональная информация</CardTitle>
-            <Button variant="outline">
+            <Button variant="outline" onClick={() => setOpen(true)}>
               <Pencil /> Редактировать
             </Button>
           </CardHeader>
@@ -77,6 +82,7 @@ export default function ProfilePage() {
           </CardContent>
         </Card>
       </div>
+      <ProfileDialog open={open} onOpenChange={setOpen} />
     </div>
   )
 }

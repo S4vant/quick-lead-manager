@@ -1,5 +1,4 @@
 import { useRouter } from "next/navigation"
-import { useUserStore } from "@/store/user-store"
 import { useMutation } from "@tanstack/react-query"
 import { User } from "@/types/user"
 import { toast } from "sonner"
@@ -14,7 +13,6 @@ import { ROUTES } from "@/constants/routes"
 
 export function RegisterForm() {
   const router = useRouter()
-  const { setUser } = useUserStore()
 
   const [step, setStep] = useState<"credentials" | "personalInfo">(
     "credentials"
@@ -26,9 +24,8 @@ export function RegisterForm() {
       return await register(data)
     },
     onSuccess: async (data: User) => {
-      router.push("/")
-      setUser(data)
-      toast.success("Успешный регистрация")
+      router.push("/login")
+      toast.success(`Аккаунт ${data.email} создан. Войдите в систему.`)
     },
     onError: (error) => {
       toast.error("Ошибка регистрации. Проверьте корректность вводимых данных")

@@ -1,7 +1,14 @@
 import { apiInstance } from "@/api/api-instance"
-import { User } from "@/types/user"
+import { Role, User } from "@/types/user"
 
 export const getMe = async () => {
-  const response = await apiInstance.get<User>("/auth/me")
-  return response.data
+  const auth = await apiInstance.get<{ id: number }>("/auth/me")
+  const [user, roles] = await Promise.all([
+    apiInstance.get<Omit<User, "role">>(`/users/${auth.data.id}`),
+    apiInstance.get<Role[]>("/roles/"),
+  ])
+  return {
+    ...user.data,
+    role: roles.data.find((role) => role.id === user.data.role_id)?.name ?? "unknown",
+  }
 }

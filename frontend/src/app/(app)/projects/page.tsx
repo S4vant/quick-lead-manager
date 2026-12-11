@@ -45,7 +45,7 @@ export default function ProjectsPage() {
         <h1 className="text-2xl font-semibold">Проекты</h1>
         <div className="flex items-center gap-2">
           <ProjectsFilterSelect onFilterChange={setFilter} />
-          <CreateProjectDialog data={data} />
+          <CreateProjectDialog />
         </div>
       </div>
       <div>

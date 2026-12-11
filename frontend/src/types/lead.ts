@@ -1,19 +1,29 @@
 import { Project } from "@/types/project"
-import { Operator } from "@/types/operator"
 
 export interface Lead {
   id: number
-  name: string
-  email: string
-  phone: string
+  name: string | null
+  email: string | null
+  phone: string | null
   project: Pick<Project, "id" | "name">
-  operators: Operator[] | null
-  dynamic_fields: DynamicFields
-  status: "new" | "in_progress" | "closed"
-  comment: string
-  created_at: Date
+  dynamic_fields: DynamicFields | null
+  status: string
+  comment: string | null
+  created_at: string
 }
 
 export interface DynamicFields {
-  [key: string]: any
+  [key: string]: unknown
 }
+
+export interface LeadInput {
+  project_id: number
+  name?: string | null
+  email?: string | null
+  phone?: string | null
+  dynamic_fields?: DynamicFields | null
+  status?: string
+  comment?: string | null
+}
+
+export type LeadUpdate = Omit<LeadInput, "project_id">

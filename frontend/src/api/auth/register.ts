@@ -8,7 +8,6 @@ export const register = async (data: RegisterData) => {
 	  password: data.password,
 	  first_name: data.firstName,
 	  last_name: data.lastName,
-	  role_id: 1
   })
   return response.data
 }

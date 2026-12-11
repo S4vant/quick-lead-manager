@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query"
 import { User } from "@/types/user"
 import { LoginData } from "@/types/login-data"
 import { login } from "@/api/auth/login"
+import { getMe } from "@/api/auth/get-me"
 import { toast } from "sonner"
 import { CredentialsData } from "@/validation/auth"
 import { useRouter } from "next/navigation"
@@ -16,7 +17,8 @@ export function LoginForm() {
 
   const { mutate } = useMutation<User, Error, LoginData>({
     mutationFn: async (data: LoginData) => {
-      return await login(data)
+      await login(data)
+      return await getMe()
     },
     onSuccess: async (data: User) => {
       router.push("/")

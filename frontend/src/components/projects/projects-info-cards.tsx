@@ -13,12 +13,12 @@ interface ProjectCardsProps {
 
 export function ProjectInfoCards({ projects }: ProjectCardsProps) {
   const total = projects.length
-  const confirmed = projects.filter((p) => p.status === "Подтверждено").length
-  const pending = projects.filter((p) => p.status === "Ожидание").length
-  const rejected = projects.filter((p) => p.status === "Отклонено").length
+  const active = projects.filter((p) => p.status === "active").length
+  const paused = projects.filter((p) => p.status === "paused").length
+  const archived = projects.filter((p) => p.status === "archived").length
 
   return (
-    <div className="grid grid-cols-4 gap-4 mb-4">
+    <div className="grid grid-cols-2 gap-4 mb-4 lg:grid-cols-4">
       <Card className="@container/card">
         <CardHeader>
           <CardDescription>Все проекты</CardDescription>
@@ -30,27 +30,27 @@ export function ProjectInfoCards({ projects }: ProjectCardsProps) {
 
       <Card className="@container/card">
         <CardHeader>
-          <CardDescription>Подтвержденные проекты</CardDescription>
+          <CardDescription>Активные проекты</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl text-chart-2">
-            {`${confirmed} ${plural(confirmed, "Проект", "Проекта", "Проектов")}`}
+            {`${active} ${plural(active, "Проект", "Проекта", "Проектов")}`}
           </CardTitle>
         </CardHeader>
       </Card>
 
       <Card className="@container/card">
         <CardHeader>
-          <CardDescription>В ожидании подтверждения</CardDescription>
+          <CardDescription>Приостановленные проекты</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            {`${pending} ${plural(pending, "Проект", "Проекта", "Проектов")}`}
+            {`${paused} ${plural(paused, "Проект", "Проекта", "Проектов")}`}
           </CardTitle>
         </CardHeader>
       </Card>
 
       <Card className="@container/card">
         <CardHeader>
-          <CardDescription>Отклоненные проекты</CardDescription>
+          <CardDescription>Архив</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl text-destructive">
-            {`${rejected} ${plural(rejected, "Проект", "Проекта", "Проектов")}`}
+            {`${archived} ${plural(archived, "Проект", "Проекта", "Проектов")}`}
           </CardTitle>
         </CardHeader>
       </Card>

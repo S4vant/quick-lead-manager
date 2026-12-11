@@ -32,13 +32,13 @@ export default function AppLayout({ children }: AppLayoutProps) {
     if (data) {
       setUser(data)
     }
-  }, [data])
+  }, [data, setUser])
 
-  if (isLoading) return <div>Loading...</div>
+  useEffect(() => {
+    if (isError) router.push("/login")
+  }, [isError, router])
 
-  if (isError || !data) {
-    router.push("/login")
-  }
+  if (isLoading || isError || !data) return <div>Загрузка...</div>
 
   return (
     <SidebarProvider>

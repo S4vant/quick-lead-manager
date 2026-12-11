@@ -1,21 +1,26 @@
-# quick-lead-manager API
+# Quick Lead Manager
 
 ## Переменные окружения
 
-Все параметры разработки хранятся в едином файле `.env` в корне проекта. Backend и worker читают его напрямую при локальном запуске; Docker Compose передает его сервисам автоматически. Frontend загружает тот же файл из корня проекта, включая `NEXT_PUBLIC_BACKEND_URL`.
+Все сервисы запускаются через Docker Compose. Скопируйте `test.env` в `.env` в корне проекта и задайте свои учетные данные.
 
-Перед запуском проверьте значения в корневом `.env`, затем запустите backend-сервисы командой:
+Запустите приложение:
 
 ```bash
-docker compose up --build
+docker compose up --build -d
 ```
 
-Для запуска frontend локально:
+Интерфейс доступен на `http://localhost:3000`, документация API — на `http://localhost:8900/docs`. Браузер отправляет API-запросы через опубликованный Docker Compose порт `8900`.
 
-```bash
-cd frontend
-bun install
-bun run dev
+## Тесты сервера
+
+Тесты используют отдельную SQLite in-memory базу и не требуют запущенных PostgreSQL или RabbitMQ:
+
+```powershell
+cd server
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-test.txt
+.\.venv\Scripts\python.exe -m pytest
 ```
 
 ## Пользователи

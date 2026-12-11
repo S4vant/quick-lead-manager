@@ -1,9 +1,11 @@
 export interface Project {
   id: number
   name: string
-  description: string
-  api_key: string | null
-  status: "Подтверждено" | "Ожидание" | "Отклонено"
-  operators: string[] | null
-  created_at: Date
+  description: string | null
+  api_key: string
+  status: string
+  created_at: string
 }
+
+export type ProjectInput = Pick<Project, "name" | "description"> &
+  Partial<Pick<Project, "status">>

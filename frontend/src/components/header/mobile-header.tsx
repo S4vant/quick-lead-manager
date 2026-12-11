@@ -14,7 +14,9 @@ export function MobileHeader() {
           {user?.avatar_url && (
             <AvatarImage src={user.avatar_url} alt="@shadcn" />
           )}
-          <AvatarFallback>CN</AvatarFallback>
+          <AvatarFallback>
+            {user?.first_name?.[0] ?? user?.email?.[0] ?? "П"}
+          </AvatarFallback>
         </Avatar>
         <div>
           <Label className="leading-none font-semibold">
