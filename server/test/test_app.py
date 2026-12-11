@@ -17,6 +17,16 @@ async def test_health_and_cors(client):
     assert preflight.status_code == 200
     assert preflight.headers["access-control-allow-origin"] == "http://localhost:3000"
 
+    production_preflight = await client.options(
+        "/api/v1/projects/",
+        headers={
+            "Origin": "https://s4vant.ddns.net",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert production_preflight.status_code == 200
+    assert production_preflight.headers["access-control-allow-origin"] == "https://s4vant.ddns.net"
+
 
 @pytest.mark.asyncio
 async def test_project_and_lead_request_validation(client):

@@ -1,0 +1,121 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    name: Test and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: server/requirements-test.txt
+
+      - name: Install test dependencies
+        run: python -m pip install -r server/requirements-test.txt
+
+      - name: Run server tests
+        working-directory: server
+        run: python -m pytest -v
+
+      - name: Prepare Docker Compose environment
+        shell: bash
+        run: |
+          cat > .env <<'EOF'
+          POSTGRES_USER=ci
+          POSTGRES_PASSWORD=ci
+          POSTGRES_DB=ci
+          POSTGRES_HOST=localhost
+          POSTGRES_PORT=5432
+          POSTGRES_DOCKER_HOST=db
+          POSTGRES_DOCKER_PORT=5432
+          RABBITMQ_USER=ci
+          RABBITMQ_PASSWORD=ci
+          RABBITMQ_HOST=localhost
+          RABBITMQ_PORT=5672
+          RABBITMQ_DOCKER_HOST=rabbitmq
+          RABBITMQ_DOCKER_PORT=5672
+          LETSENCRYPT_EMAIL=ci@example.invalid
+          EOF
+
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+
+      - name: Build Docker images
+        run: docker compose build
+
+      - name: Test Nginx bootstrap configuration
+        run: docker run --rm --entrypoint /bin/sh quick-lead-manager-nginx -c "cp /etc/nginx/templates/http.conf /etc/nginx/conf.d/default.conf && nginx -t"
+
+  deploy:
+    name: Deploy to Windows host
+    needs: test-and-build
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: [self-hosted, windows, x64, qlm-deploy]
+    concurrency:
+      group: quick-lead-manager-production
+      cancel-in-progress: false
+    steps:
+      - name: Update deployment checkout and restart Compose
+        shell: pwsh
+        env:
+          DEPLOY_PATH: E:\Apps\quick-lead-manager
+        run: |
+          $ErrorActionPreference = "Stop"
+          $deployPath = $env:DEPLOY_PATH
+
+          if (-not (Test-Path (Join-Path $deployPath ".git"))) {
+            throw "Deployment repository not found at $deployPath"
+          }
+          if (-not (Test-Path (Join-Path $deployPath ".env"))) {
+            throw "Deployment .env file is missing at $deployPath"
+          }
+
+          $branch = git -C $deployPath branch --show-current
+          if ($LASTEXITCODE -ne 0 -or $branch -ne "main") {
+            throw "Deployment checkout must be on branch main"
+          }
+
+          git -C $deployPath fetch origin main
+          if ($LASTEXITCODE -ne 0) { throw "Git fetch failed" }
+
+          git -C $deployPath pull --ff-only origin main
+          if ($LASTEXITCODE -ne 0) { throw "Git fast-forward failed" }
+
+          docker compose --project-directory $deployPath config --quiet
+          if ($LASTEXITCODE -ne 0) { throw "Docker Compose configuration is invalid" }
+
+          docker compose --project-directory $deployPath up -d --build --remove-orphans
+          if ($LASTEXITCODE -ne 0) { throw "Docker Compose deployment failed" }
+
+          $ready = $false
+          for ($attempt = 0; $attempt -lt 30; $attempt++) {
+            try {
+              Invoke-WebRequest -Uri "http://127.0.0.1/nginx-health" -TimeoutSec 5 | Out-Null
+              Invoke-WebRequest -Uri "http://127.0.0.1:8900/" -TimeoutSec 5 | Out-Null
+              $ready = $true
+              break
+            } catch {
+              Start-Sleep -Seconds 5
+            }
+          }
+          if (-not $ready) { throw "Frontend or API did not become ready in time" }
+
+          docker compose --project-directory $deployPath exec -T nginx nginx -t
+          if ($LASTEXITCODE -ne 0) { throw "Nginx configuration is invalid" }
+
+          docker compose --project-directory $deployPath ps
