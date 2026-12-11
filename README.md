@@ -1,4 +1,27 @@
-# quick-lead-manager API
+# Quick Lead Manager
+
+## Переменные окружения
+
+Все сервисы запускаются через Docker Compose. Скопируйте `test.env` в `.env` в корне проекта и задайте свои учетные данные.
+
+Запустите приложение:
+
+```bash
+docker compose up --build -d
+```
+
+Интерфейс доступен на `http://localhost:3000`, документация API — на `http://localhost:8900/docs`. Браузер отправляет API-запросы через опубликованный Docker Compose порт `8900`.
+
+## Тесты сервера
+
+Тесты используют отдельную SQLite in-memory базу и не требуют запущенных PostgreSQL или RabbitMQ:
+
+```powershell
+cd server
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-test.txt
+.\.venv\Scripts\python.exe -m pytest
+```
 
 ## Пользователи
 - `POST /api/v1/users/ - Создать пользователя`

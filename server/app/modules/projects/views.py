@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_db
 from app.modules.projects.schemas import ProjectCreate, ProjectUpdate, ProjectResponse
+from app.modules.users.schemas import UserOut
 from app.modules.projects import utils
 from app.modules.leads import utils as leads_utils
 from app.modules.leads.schemas import LeadOut
@@ -49,10 +50,13 @@ async def get_project_leads(
     db: AsyncSession = Depends(get_db)
 ):
     leads = await leads_utils.get_leads_by_project(db, project_id, skip, limit)
-    return leads
+    return [
+        LeadOut(**lead.__dict__, project=project)
+        for lead, project in leads
+    ]
 
 # ------------------------ Project Users (Relations) ------------------------
-@router.get("/{project_id}/users")
+@router.get("/{project_id}/users", response_model=list[UserOut])
 async def get_project_users(project_id: int, db: AsyncSession = Depends(get_db)):
     users = await utils.get_project_users(db, project_id)
     return users
