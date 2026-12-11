@@ -1,4 +1,7 @@
 import pytest
+from unittest.mock import AsyncMock
+
+from app.core import rabbit
 
 
 @pytest.mark.asyncio
@@ -38,3 +41,15 @@ async def test_project_and_lead_request_validation(client):
         json={"project_id": "not-an-id"},
     )
     assert invalid_lead.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_rabbit_connection_waits_for_broker(monkeypatch, capsys):
+    connection = object()
+    connect_robust = AsyncMock(return_value=connection)
+    monkeypatch.setattr(rabbit.aio_pika, "connect_robust", connect_robust)
+
+    assert await rabbit.get_connection() is connection
+
+    connect_robust.assert_awaited_once_with(rabbit.RABBIT_URL, fail_fast=False)
+    assert rabbit.RABBIT_URL not in capsys.readouterr().out
