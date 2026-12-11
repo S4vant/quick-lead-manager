@@ -7,8 +7,8 @@ RABBIT_URL = settings.RABBIT_URL
 QUEUE_NAME = "leads"
 
 async def get_connection():
-    print("Connecting to RabbitMQ at", RABBIT_URL)
-    return await aio_pika.connect_robust(RABBIT_URL)
+    print("Connecting to RabbitMQ")
+    return await aio_pika.connect_robust(RABBIT_URL, fail_fast=False)
 
 async def publish_lead(lead_data: dict):
     connection = await get_connection()
