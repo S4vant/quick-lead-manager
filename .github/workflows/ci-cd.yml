@@ -71,7 +71,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Update deployment checkout and restart Compose
-        shell: pwsh
+        shell: powershell
         env:
           DEPLOY_PATH: E:\Apps\quick-lead-manager
         run: |
