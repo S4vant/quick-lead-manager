@@ -23,6 +23,19 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pytest
 ```
 
+## CI/CD через GitHub Actions
+
+Workflow `.github/workflows/ci-cd.yml` запускает тесты и сборку Docker Compose на Pull Request в `main` и при push в `main`. После успешного push он деплоит приложение на Windows-компьютер через self-hosted runner.
+
+Однократная настройка:
+
+1. Создайте копию репозитория в `E:\Apps\quick-lead-manager`, переключите её на `main` и положите туда рабочий `.env`. Не храните `.env` в Git.
+2. В GitHub откройте **Settings → Actions → Runners → New self-hosted runner**, выберите Windows x64 и выполните показанные там команды на компьютере.
+3. При настройке runner добавьте метку `qlm-deploy`. Запустите runner как службу от пользователя, у которого есть доступ к Docker Desktop и папке деплоя.
+4. Убедитесь, что на компьютере запущен Docker Desktop. После этого PR проверяются автоматически, а push в `main` обновляет Docker Compose в папке деплоя. Workflow можно запустить вручную через вкладку **Actions** на ветке `main`.
+
+Self-hosted runner не запускается для Pull Request; ограничьте push в `main` доверенными участниками и включите обязательное ревью изменений.
+
 ## Пользователи
 - `POST /api/v1/users/ - Создать пользователя`
 - `GET /api/v1/users/ - Список пользователей`
