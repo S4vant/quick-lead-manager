@@ -22,28 +22,20 @@ async def hash_password(password: str) -> str:
 
 # ---------- CREATE ----------
 async def create_user(db: AsyncSession, data: UserCreate):
-    try:
-        hashed = await hash_password(data.password)
-        print("Hashed password:", hashed, flush=True)
-
-        user = User(
-            email=data.email,
-            password_hash=hashed,
-            first_name=data.first_name,
-            last_name=data.last_name,
-            role_id=data.role_id,
-            is_active=True,
-            created_at=datetime.now()
-        )
-        print("Creating user in DB:", user.email, user.password_hash, flush=True)
-
-        db.add(user)
-        await db.commit()
-        await db.refresh(user)
-        return user
-    except Exception as e:
-        print("ERROR in create_user:", e, flush=True)
-        raise
+    hashed = await hash_password(data.password)
+    user = User(
+        email=data.email,
+        password_hash=hashed,
+        first_name=data.first_name,
+        last_name=data.last_name,
+        role_id=data.role_id,
+        is_active=True,
+        created_at=datetime.now()
+    )
+    db.add(user)
+    await db.commit()
+    await db.refresh(user)
+    return user
 
 
 async def verify_password(plain_password: str, hashed_password: str) -> bool:

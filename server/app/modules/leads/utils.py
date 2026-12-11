@@ -48,6 +48,14 @@ async def get_leads(
         for lead, project in result.all()
     ]
 
+async def get_leads_by_project(
+    db: AsyncSession,
+    project_id: int,
+    skip: int = 0,
+    limit: int = 100,
+) -> List[tuple[Lead, ProjectSchema]]:
+    return await get_leads(db, skip=skip, limit=limit, project_id=project_id)
+
 
 async def get_lead(db: AsyncSession, lead_id: int) -> Optional[Lead]:
     result = await db.execute(select(Lead).where(Lead.id == lead_id))

@@ -40,7 +40,11 @@ async def get_all_roles(db: AsyncSession):
 
 
 async def def_get_role(db: AsyncSession, role_id: int):
-    result = await db.execute(select(Role).where(Role.id == role_id))
+    result = await db.execute(
+        select(Role)
+        .options(selectinload(Role.permissions))
+        .where(Role.id == role_id)
+    )
     return result.scalar_one_or_none()
 
 
@@ -50,12 +54,12 @@ async def get_role_by_name(db: AsyncSession, name: str):
 
 
 async def get_permission_by_code(db: AsyncSession, code: str):
-    result = await db.execute(select(Permission)).where(Permission.code == code)
+    result = await db.execute(select(Permission).where(Permission.code == code))
     return result.scalar_one_or_none()
 
 
 async def def_create_role(db: AsyncSession, data: RoleCreate):
-    role = Role(name=data.name, description=data.description)
+    role = Role(name=data.name, description=data.description, permissions=[])
     db.add(role)
     await db.flush()
 

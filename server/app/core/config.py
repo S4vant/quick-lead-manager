@@ -31,7 +31,11 @@ class Settings(BaseSettings):
     RABBITMQ_DOCKER_HOST: str = "rabbitmq"
     RABBITMQ_DOCKER_PORT: int = 5672
 
-    model_config = SettingsConfigDict(env_file=ROOT_ENV_FILE, env_file_encoding="utf-8")
+    model_config = SettingsConfigDict(
+        env_file=ROOT_ENV_FILE,
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
 
     def running_in_docker(self) -> bool:
         return os.path.exists("/.dockerenv")

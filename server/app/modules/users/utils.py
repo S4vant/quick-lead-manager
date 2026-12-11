@@ -3,12 +3,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.models.user import User
 from app.models.lead import Lead
-from app.modules.users.schemas import UserCreate, UserUpdate
-from passlib.context import CryptContext
+from app.modules.users.schemas import UserUpdate
 from sqlalchemy.orm import selectinload
-from starlette.concurrency import run_in_threadpool
 from typing import List, Optional
-from app.modules.auth.utils import hash_password
+from app.modules.auth.utils import create_user, hash_password
 
 # ---------- GET ----------
 async def get_user(db: AsyncSession, user_id: int) -> Optional[User]:
