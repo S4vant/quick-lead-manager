@@ -2,15 +2,17 @@
 
 ## Переменные окружения
 
-Все сервисы запускаются через Docker Compose. Скопируйте `test.env` в `.env` в корне проекта и задайте свои учетные данные.
+Все сервисы запускаются через Docker Compose. Для локального запуска скопируйте `test.env` в корень проекта как `.env` и задайте собственные учетные данные.
 
-Запустите приложение:
+Локальная сборка и запуск:
 
 ```bash
 docker compose up --build -d
 ```
 
-После настройки Nginx публичный адрес интерфейса — `https://s4vant.ddns.net`. Браузер обращается к API через тот же домен по `/api/v1`; API-документация доступна локально на компьютере сервера по `http://localhost:8900/docs`.
+В production Docker-образы API, Worker, Frontend и Nginx публикуются в GitHub Container Registry (GHCR). Сервер скачивает образы по тегу коммита и запускает их через Docker Compose; сборка на production-хосте не выполняется.
+
+Публичный адрес интерфейса — `https://s4vant.ddns.net`. Браузер обращается к API через тот же домен по `/api/v1`; API-документация доступна локально на сервере по `http://localhost:8900/docs`.
 
 ## Тесты сервера
 
@@ -23,28 +25,49 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-## CI/CD через GitHub Actions
+## CI/CD через GitHub Actions и GHCR
 
-Workflow `.github/workflows/ci-cd.yml` запускает тесты и сборку Docker Compose на Pull Request в `main` и при push в `main`. После успешного push он деплоит приложение на Windows-компьютер через self-hosted runner.
+Workflow `.github/workflows/ci-cd.yml` выполняет следующие этапы:
 
-Однократная настройка:
+1. Запускает backend-тесты Pytest, устанавливает frontend-зависимости, выполняет ESLint и production build Next.js.
+2. Проверяет синтаксис Docker Compose.
+3. Собирает отдельные Docker-образы API, Worker, Frontend и Nginx.
+4. При push в `main` публикует образы в GHCR с двумя тегами: SHA коммита и `latest`.
+5. После успешной публикации self-hosted runner на Windows-хосте авторизуется в GHCR, скачивает образы с SHA-тегом и обновляет контейнеры через Docker Compose.
 
-1. Создайте копию репозитория в `E:\Apps\quick-lead-manager`, переключите её на `main` и положите туда рабочий `.env`. Не храните `.env` в Git.
-2. В GitHub откройте **Settings → Actions → Runners → New self-hosted runner**, выберите Windows x64 и выполните показанные там команды на компьютере.
-3. При настройке runner добавьте метку `qlm-deploy`. Запустите runner как службу от пользователя, у которого есть доступ к Docker Desktop и папке деплоя.
-4. Убедитесь, что на компьютере запущен Docker Desktop. После этого PR проверяются автоматически, а push в `main` обновляет Docker Compose в папке деплоя. Workflow можно запустить вручную через вкладку **Actions** на ветке `main`.
+Pull Request в `main` или `develop` запускает проверки и сборку образов, но не публикует их и не выполняет деплой. Push в `develop` также выполняет проверки и сборку без публикации. Публикация и автоматический деплой выполняются только для push в `main`. Ручной запуск workflow на `main` также выполняет публикацию и деплой.
 
-Self-hosted runner не запускается для Pull Request; ограничьте push в `main` доверенными участниками и включите обязательное ревью изменений.
+### Настройка GitHub
+
+В репозитории откройте **Settings → Secrets and variables → Actions** и добавьте:
+
+- `GHCR_USERNAME` — имя пользователя GitHub, которому принадлежит пакет.
+- `GHCR_TOKEN` — Personal Access Token (classic) с правом `read:packages`. Токен используется только сервером для скачивания приватных образов. Не добавляйте его в файлы репозитория.
+
+Для публикации образов workflow использует встроенный `GITHUB_TOKEN` с разрешением `packages: write`. В настройках пакетов GHCR проверьте, что пакеты доступны этому репозиторию для публикации. При необходимости свяжите пакеты с репозиторием `S4vant/quick-lead-manager`.
+
+### Настройка Windows-хоста
+
+1. Установите Docker Desktop и Git. Убедитесь, что Docker Engine запущен.
+2. Клонируйте репозиторий в `E:\Apps\quick-lead-manager`, переключите его на ветку `main`.
+3. Создайте в этой папке рабочий `.env` с параметрами PostgreSQL, RabbitMQ и Certbot. Файл должен оставаться локальным и не попадать в Git.
+4. В GitHub откройте **Settings → Actions → Runners → New self-hosted runner**, выберите Windows x64 и выполните предложенные команды.
+5. Добавьте runner метку `qlm-deploy`. Запустите runner как службу от пользователя, который имеет доступ к Docker Desktop и каталогу деплоя.
+6. Добавьте в GitHub Secrets значения `GHCR_USERNAME` и `GHCR_TOKEN`, как описано выше.
+
+После успешного push в `main` runner обновит checkout до коммита workflow, выполнит вход в GHCR, скачает четыре опубликованных образа и применит Compose-конфигурацию. На сервере сохраняются данные PostgreSQL и сертификаты в Docker volumes. Секреты приложения хранятся только в локальном `.env`.
+
+Self-hosted runner не запускается для Pull Request. Ограничьте право прямого push в `main` доверенными участниками и включите обязательные проверки/ревью в настройках защиты ветки.
 
 ### Первый запуск Nginx и HTTPS
 
-На роутере направьте внешний TCP 80 на порт 80 этого компьютера и внешний TCP 443 на порт 443. Удалите прежнее перенаправление внешнего порта 8900: API больше не должен быть доступен напрямую из интернета. Разрешите входящие TCP 80/443 в Windows Firewall. DNS-имя `s4vant.ddns.net` должно указывать на публичный IP компьютера.
+На роутере направьте внешний TCP 80 на порт 80 этого компьютера и внешний TCP 443 на порт 443. Удалите прежнее перенаправление внешнего порта 8900: API не должен быть доступен напрямую из интернета. Разрешите входящие TCP 80/443 в Windows Firewall. DNS-имя `s4vant.ddns.net` должно указывать на публичный IP компьютера.
 
-В `E:\Apps\quick-lead-manager\.env` укажите `LETSENCRYPT_EMAIL` для выпуска сертификата. Не коммитьте `.env`. Первый запуск выполняется один раз вручную:
+В `E:\Apps\quick-lead-manager\.env` укажите `LETSENCRYPT_EMAIL`. Первый запуск выполняется вручную после первого успешного деплоя образов:
 
 ```powershell
 Set-Location E:\Apps\quick-lead-manager
-docker compose up -d --build
+docker compose up -d
 docker compose --profile certbot-init run --rm certbot-init
 docker compose restart nginx
 ```
