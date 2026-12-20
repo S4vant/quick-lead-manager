@@ -103,8 +103,11 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Verify Docker Buildx
-        run: docker buildx version
+      - name: Set up Docker Buildx
+        run: |
+          docker buildx version
+          docker buildx create --name qlm-builder --driver docker-container --use
+          docker buildx inspect --bootstrap
 
       - name: Log in to GitHub Container Registry
         if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
