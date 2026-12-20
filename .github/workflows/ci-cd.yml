@@ -152,6 +152,9 @@ jobs:
     needs: [test, build-images]
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: [self-hosted, windows, x64, qlm-deploy]
+    defaults:
+    run:
+      shell: pwsh -ExecutionPolicy Bypass -File {0}
     concurrency:
       group: quick-lead-manager-production
       cancel-in-progress: false
