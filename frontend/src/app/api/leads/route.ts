@@ -15,7 +15,7 @@ export interface Lead {
 }
 
 interface DynamicFields {
-  [key: string]: any
+  [key: string]: string | number
 }
 
 interface Project {
