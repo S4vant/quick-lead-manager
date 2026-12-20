@@ -38,6 +38,9 @@ const generateOperators = (): Operator[] => {
       email: faker.internet.email(),
       first_name: faker.person.firstName(),
       last_name: faker.person.lastName(),
+      role_id: faker.number.int({ min: 1, max: 5 }),
+      is_active: faker.datatype.boolean(),
+      created_at: faker.date.past().toISOString(),
       avatar_url: faker.image.avatar(),
     })
   }
