@@ -86,16 +86,16 @@ jobs:
         include:
           - image: api
             context: ./server
-            dockerfile: ./server/Dockerfile
+            dockerfile: Dockerfile
           - image: worker
             context: ./server/worker
-            dockerfile: ./server/worker/worker.Dockerfile
+            dockerfile: worker.Dockerfile
           - image: frontend
             context: ./frontend
-            dockerfile: ./frontend/Dockerfile
+            dockerfile: Dockerfile
           - image: nginx
             context: ./nginx
-            dockerfile: ./nginx/Dockerfile
+            dockerfile: Dockerfile
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
