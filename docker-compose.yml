@@ -3,16 +3,14 @@ services:
     image: postgres:18
     container_name: quicklead_postgres
     restart: always
-    env_file:
-      - .env
     volumes:
       - postgres_data:/var/lib/postgresql18/data
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:-quicklead_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-quicklead_password}
+      POSTGRES_DB: ${POSTGRES_DB:-quicklead_db}
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-quicklead_user} -d ${POSTGRES_DB:-quicklead_db}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -21,11 +19,25 @@ services:
 
   api:
     image: ghcr.io/s4vant/quick-lead-manager-api:${IMAGE_TAG:-latest}
-    build: ./server
     container_name: qlm_api
     restart: always
-    env_file:
-      - .env
+    environment:
+      APP_NAME: ${APP_NAME:-QuickLead Manager}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      CORS_ORIGINS: ${CORS_ORIGINS:-["http://localhost:3000","*"]}
+      POSTGRES_USER: ${POSTGRES_USER:-quicklead_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-quicklead_password}
+      POSTGRES_DB: ${POSTGRES_DB:-quicklead_db}
+      POSTGRES_HOST: ${POSTGRES_HOST:-localhost}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5436}
+      POSTGRES_DOCKER_HOST: db
+      POSTGRES_DOCKER_PORT: 5432
+      RABBITMQ_USER: ${RABBITMQ_USER:-username}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-password}
+      RABBITMQ_HOST: ${RABBITMQ_HOST:-localhost}
+      RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
+      RABBITMQ_DOCKER_HOST: rabbitmq
+      RABBITMQ_DOCKER_PORT: 5672
     depends_on:
       db:
         condition: service_healthy
@@ -64,18 +76,24 @@ services:
 
   worker:
     image: ghcr.io/s4vant/quick-lead-manager-worker:${IMAGE_TAG:-latest}
-    build:
-      context: ./server/worker
-      dockerfile: worker.Dockerfile
     container_name: qlm_worker
     restart: always
-    env_file:
-      - .env
     environment:
-      POSTGRES_HOST: ${POSTGRES_DOCKER_HOST}
-      POSTGRES_PORT: ${POSTGRES_DOCKER_PORT}
-      RABBITMQ_HOST: ${RABBITMQ_DOCKER_HOST}
-      RABBITMQ_PORT: ${RABBITMQ_DOCKER_PORT}
+      APP_NAME: ${APP_NAME:-QuickLead Manager}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      POSTGRES_USER: ${POSTGRES_USER:-quicklead_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-quicklead_password}
+      POSTGRES_DB: ${POSTGRES_DB:-quicklead_db}
+      POSTGRES_HOST: ${POSTGRES_HOST:-localhost}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5436}
+      POSTGRES_DOCKER_HOST: db
+      POSTGRES_DOCKER_PORT: 5432
+      RABBITMQ_USER: ${RABBITMQ_USER:-username}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-password}
+      RABBITMQ_HOST: ${RABBITMQ_HOST:-localhost}
+      RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
+      RABBITMQ_DOCKER_HOST: rabbitmq
+      RABBITMQ_DOCKER_PORT: 5672
     depends_on:
       db:
         condition: service_healthy
@@ -86,7 +104,6 @@ services:
 
   client:
     image: ghcr.io/s4vant/quick-lead-manager-frontend:${IMAGE_TAG:-latest}
-    build: ./frontend
     container_name: nextjs_app
     restart: always
     depends_on:
@@ -103,7 +120,6 @@ services:
 
   nginx:
     image: ghcr.io/s4vant/quick-lead-manager-nginx:${IMAGE_TAG:-latest}
-    build: ./nginx
     container_name: qlm_nginx
     restart: always
     ports:
