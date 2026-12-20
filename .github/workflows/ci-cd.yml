@@ -33,6 +33,29 @@ jobs:
         working-directory: server
         run: python -m pytest -v
 
+      - name: Prepare Compose validation environment
+        shell: bash
+        run: |
+          cat > .env <<'EOF'
+          POSTGRES_USER=ci
+          POSTGRES_PASSWORD=ci
+          POSTGRES_DB=ci
+          POSTGRES_HOST=localhost
+          POSTGRES_PORT=5432
+          POSTGRES_DOCKER_HOST=db
+          POSTGRES_DOCKER_PORT=5432
+          RABBITMQ_USER=ci
+          RABBITMQ_PASSWORD=ci
+          RABBITMQ_HOST=localhost
+          RABBITMQ_PORT=5672
+          RABBITMQ_DOCKER_HOST=rabbitmq
+          RABBITMQ_DOCKER_PORT=5672
+          LETSENCRYPT_EMAIL=ci@example.invalid
+          EOF
+
+      - name: Validate Docker Compose configuration
+        run: docker compose config --quiet
+
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
 
@@ -89,7 +112,9 @@ jobs:
           context: ${{ matrix.context }}
           file: ${{ matrix.dockerfile }}
           push: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
-          tags: ghcr.io/s4vant/quick-lead-manager-${{ matrix.image }}:${{ github.sha }}
+          tags: |
+            ghcr.io/s4vant/quick-lead-manager-${{ matrix.image }}:${{ github.sha }}
+            ghcr.io/s4vant/quick-lead-manager-${{ matrix.image }}:latest
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}
 
