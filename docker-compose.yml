@@ -4,7 +4,7 @@ services:
     container_name: quicklead_postgres
     restart: always
     volumes:
-      - postgres_data:/var/lib/postgresql18/data
+      - postgres_data:/var/lib/postgresql
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-quicklead_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-quicklead_password}
@@ -18,7 +18,7 @@ services:
       - hakaton-network
 
   api:
-    image: ghcr.io/s4vant/quick-lead-manager-api:${IMAGE_TAG:-latest}
+    image: ghcr.io/s4vant/quick-lead-manager-api:${IMAGE_TAG:-develop}
     container_name: qlm_api
     restart: always
     environment:
@@ -75,7 +75,7 @@ services:
       - hakaton-network
 
   worker:
-    image: ghcr.io/s4vant/quick-lead-manager-worker:${IMAGE_TAG:-latest}
+    image: ghcr.io/s4vant/quick-lead-manager-worker:${IMAGE_TAG:-develop}
     container_name: qlm_worker
     restart: always
     environment:
@@ -103,7 +103,7 @@ services:
       - hakaton-network
 
   client:
-    image: ghcr.io/s4vant/quick-lead-manager-frontend:${IMAGE_TAG:-latest}
+    image: ghcr.io/s4vant/quick-lead-manager-frontend:${IMAGE_TAG:-develop}
     container_name: nextjs_app
     restart: always
     depends_on:
@@ -119,7 +119,7 @@ services:
       - hakaton-network
 
   nginx:
-    image: ghcr.io/s4vant/quick-lead-manager-nginx:${IMAGE_TAG:-latest}
+    image: ghcr.io/s4vant/quick-lead-manager-nginx:${IMAGE_TAG:-develop}
     container_name: qlm_nginx
     restart: always
     ports:
