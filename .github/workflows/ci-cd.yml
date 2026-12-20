@@ -56,8 +56,11 @@ jobs:
       - name: Validate Docker Compose configuration
         run: docker compose config --quiet
 
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
+      - name: Install Bun
+        shell: bash
+        run: |
+          curl -fsSL https://bun.sh/install | bash
+          echo "$HOME/.bun/bin" >> "$GITHUB_PATH"
 
       - name: Install frontend dependencies
         working-directory: frontend
@@ -100,28 +103,46 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+      - name: Verify Docker Buildx
+        run: docker buildx version
 
       - name: Log in to GitHub Container Registry
         if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io --username "${{ github.actor }}" --password-stdin
 
-      - name: Build and publish image
-        uses: docker/build-push-action@v6
-        with:
-          context: ${{ matrix.context }}
-          file: ${{ matrix.dockerfile }}
-          push: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
-          tags: |
-            ghcr.io/s4vant/quick-lead-manager-${{ matrix.image }}:${{ github.sha }}
-            ghcr.io/s4vant/quick-lead-manager-${{ matrix.image }}:${{ github.ref == 'refs/heads/main' && 'latest' || 'develop' }}
-          cache-from: type=gha,scope=${{ matrix.image }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+      - name: Build Docker image
+        shell: bash
+        env:
+          IMAGE_NAME: ${{ matrix.image }}
+          IMAGE_CONTEXT: ${{ matrix.context }}
+          DOCKERFILE: ${{ matrix.dockerfile }}
+          IMAGE_SHA: ${{ github.sha }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+        run: |
+          image="ghcr.io/s4vant/quick-lead-manager-$IMAGE_NAME"
+          if [[ "$GITHUB_REF_NAME" == "main" ]]; then
+            branch_tag="latest"
+          else
+            branch_tag="develop"
+          fi
+
+          build_args=(
+            --file "$IMAGE_CONTEXT/$DOCKERFILE"
+            --tag "$image:$IMAGE_SHA"
+            --tag "$image:$branch_tag"
+            --cache-from "type=gha,scope=$IMAGE_NAME"
+            --cache-to "type=gha,mode=max,scope=$IMAGE_NAME"
+          )
+
+          if [[ "$GITHUB_EVENT_NAME" == "push" && ( "$GITHUB_REF_NAME" == "main" || "$GITHUB_REF_NAME" == "develop" ) ]] || [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && "$GITHUB_REF_NAME" == "main" ]]; then
+            docker buildx build "${build_args[@]}" --push "$IMAGE_CONTEXT"
+          else
+            docker buildx build "${build_args[@]}" --load "$IMAGE_CONTEXT"
+          fi
 
   deploy:
     name: Deploy to Windows host
@@ -132,12 +153,10 @@ jobs:
       group: quick-lead-manager-production
       cancel-in-progress: false
     steps:
-      - name: Pull images from GHCR and update Compose
+      - name: Pull public images from GHCR and update Compose
         shell: powershell
         env:
-          DEPLOY_PATH: E:\Apps\quick-lead-manager
-          GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
-          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
+          DEPLOY_PATH: E:\\Apps\\quick-lead-manager
           IMAGE_TAG: ${{ github.sha }}
         run: |
           $ErrorActionPreference = "Stop"
@@ -148,9 +167,6 @@ jobs:
           }
           if (-not (Test-Path (Join-Path $deployPath ".env"))) {
             throw "Deployment .env file is missing at $deployPath"
-          }
-          if ([string]::IsNullOrWhiteSpace($env:GHCR_USERNAME) -or [string]::IsNullOrWhiteSpace($env:GHCR_TOKEN)) {
-            throw "GHCR_USERNAME and GHCR_TOKEN repository secrets must be configured"
           }
 
           $branch = git -c "safe.directory=$deployPath" -C $deployPath branch --show-current
@@ -164,15 +180,11 @@ jobs:
           git -c "safe.directory=$deployPath" -C $deployPath reset --hard $env:IMAGE_TAG
           if ($LASTEXITCODE -ne 0) { throw "Could not update deployment checkout to workflow commit" }
 
-          $env:GHCR_TOKEN | docker login ghcr.io --username $env:GHCR_USERNAME --password-stdin
-          if ($LASTEXITCODE -ne 0) { throw "GHCR authentication failed" }
-          Remove-Item Env:\GHCR_TOKEN
-
           docker compose --project-directory $deployPath --env-file (Join-Path $deployPath ".env") config --quiet
           if ($LASTEXITCODE -ne 0) { throw "Docker Compose configuration is invalid" }
 
           docker compose --project-directory $deployPath --env-file (Join-Path $deployPath ".env") pull api worker client nginx
-          if ($LASTEXITCODE -ne 0) { throw "Could not pull application images from GHCR" }
+          if ($LASTEXITCODE -ne 0) { throw "Could not pull application images from GHCR. Verify that all GHCR packages are public." }
 
           docker compose --project-directory $deployPath --env-file (Join-Path $deployPath ".env") up -d --remove-orphans --wait --wait-timeout 180
           if ($LASTEXITCODE -ne 0) {
@@ -184,5 +196,3 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Nginx configuration is invalid" }
 
           docker compose --project-directory $deployPath --env-file (Join-Path $deployPath ".env") ps
-
-          docker logout ghcr.io
