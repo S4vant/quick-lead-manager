@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { useUserStore } from "@/store/user-store"
@@ -22,18 +22,27 @@ interface ProfileDialogProps {
   onOpenChange: (open: boolean) => void
 }
 
-export function ProfileDialog({ open, onOpenChange }: ProfileDialogProps) {
-  const { user, setUser } = useUserStore()
-  const queryClient = useQueryClient()
-  const [email, setEmail] = useState("")
-  const [firstName, setFirstName] = useState("")
-  const [lastName, setLastName] = useState("")
+export function ProfileDialog(props: ProfileDialogProps) {
+  const { user } = useUserStore()
+  return (
+    <ProfileDialogContent
+      key={`${props.open}-${user?.id ?? "none"}`}
+      user={user}
+      {...props}
+    />
+  )
+}
 
-  useEffect(() => {
-    setEmail(user?.email ?? "")
-    setFirstName(user?.first_name ?? "")
-    setLastName(user?.last_name ?? "")
-  }, [open, user])
+function ProfileDialogContent({
+  open,
+  onOpenChange,
+  user,
+}: ProfileDialogProps & { user: ReturnType<typeof useUserStore.getState>["user"] }) {
+  const { setUser } = useUserStore()
+  const queryClient = useQueryClient()
+  const [email, setEmail] = useState(user?.email ?? "")
+  const [firstName, setFirstName] = useState(user?.first_name ?? "")
+  const [lastName, setLastName] = useState(user?.last_name ?? "")
 
   const mutation = useMutation({
     mutationFn: () =>
