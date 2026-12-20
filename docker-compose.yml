@@ -21,6 +21,7 @@ services:
 
   api:
     image: ghcr.io/s4vant/quick-lead-manager-api:${IMAGE_TAG:-latest}
+    build: ./server
     container_name: qlm_api
     restart: always
     env_file:
@@ -63,6 +64,9 @@ services:
 
   worker:
     image: ghcr.io/s4vant/quick-lead-manager-worker:${IMAGE_TAG:-latest}
+    build:
+      context: ./server/worker
+      dockerfile: worker.Dockerfile
     container_name: qlm_worker
     restart: always
     env_file:
@@ -82,6 +86,7 @@ services:
 
   client:
     image: ghcr.io/s4vant/quick-lead-manager-frontend:${IMAGE_TAG:-latest}
+    build: ./frontend
     container_name: nextjs_app
     restart: always
     depends_on:
@@ -98,6 +103,7 @@ services:
 
   nginx:
     image: ghcr.io/s4vant/quick-lead-manager-nginx:${IMAGE_TAG:-latest}
+    build: ./nginx
     container_name: qlm_nginx
     restart: always
     ports:
