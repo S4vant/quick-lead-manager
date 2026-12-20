@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { Project } from "@/types/project"
@@ -43,22 +43,26 @@ const statusNames: Record<string, string> = {
   archived: "В архиве",
 }
 
-export function ProjectSheet({
+export function ProjectSheet(props: ProjectSheetProps) {
+  return (
+    <ProjectSheetContent
+      key={`${props.isOpen}-${props.project?.id ?? "none"}`}
+      {...props}
+    />
+  )
+}
+
+function ProjectSheetContent({
   project,
   isOpen,
   onOpenChange,
 }: ProjectSheetProps) {
   const queryClient = useQueryClient()
-  const [name, setName] = useState("")
-  const [description, setDescription] = useState("")
-  const [status, setStatus] = useState("active")
+  const [name, setName] = useState(project?.name ?? "")
+  const [description, setDescription] = useState(project?.description ?? "")
+  const [status, setStatus] = useState(project?.status ?? "active")
   const [operatorId, setOperatorId] = useState("")
 
-  useEffect(() => {
-    setName(project?.name ?? "")
-    setDescription(project?.description ?? "")
-    setStatus(project?.status ?? "active")
-  }, [project])
 
   const projectUsers = useQuery({
     queryKey: ["project-users", project?.id],

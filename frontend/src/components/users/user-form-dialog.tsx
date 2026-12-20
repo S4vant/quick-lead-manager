@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { Role, User, UserInput } from "@/types/user"
@@ -31,32 +31,32 @@ interface UserFormDialogProps {
   onOpenChange: (open: boolean) => void
 }
 
-export function UserFormDialog({
+export function UserFormDialog(props: UserFormDialogProps) {
+  return (
+    <UserFormDialogContent
+      key={`${props.open}-${props.user?.id ?? "new"}`}
+      {...props}
+    />
+  )
+}
+
+function UserFormDialogContent({
   open,
   user,
   roles,
   onOpenChange,
 }: UserFormDialogProps) {
   const queryClient = useQueryClient()
-  const [email, setEmail] = useState("")
-  const [firstName, setFirstName] = useState("")
-  const [lastName, setLastName] = useState("")
+  const defaultRole =
+    roles.find((role) => role.name === "operator") ??
+    roles.find((role) => role.name === "client") ??
+    roles[0]
+  const [email, setEmail] = useState(user?.email ?? "")
+  const [firstName, setFirstName] = useState(user?.first_name ?? "")
+  const [lastName, setLastName] = useState(user?.last_name ?? "")
   const [password, setPassword] = useState("")
-  const [roleId, setRoleId] = useState("")
-  const [isActive, setIsActive] = useState(true)
-
-  useEffect(() => {
-    setEmail(user?.email ?? "")
-    setFirstName(user?.first_name ?? "")
-    setLastName(user?.last_name ?? "")
-    setPassword("")
-    const defaultRole =
-      roles.find((role) => role.name === "operator") ??
-      roles.find((role) => role.name === "client") ??
-      roles[0]
-    setRoleId(String(user?.role_id ?? defaultRole?.id ?? ""))
-    setIsActive(user?.is_active ?? true)
-  }, [open, user, roles])
+  const [roleId, setRoleId] = useState(String(user?.role_id ?? defaultRole?.id ?? ""))
+  const [isActive, setIsActive] = useState(user?.is_active ?? true)
 
   const mutation = useMutation({
     mutationFn: (data: UserInput) =>

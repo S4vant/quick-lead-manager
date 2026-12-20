@@ -14,7 +14,7 @@ interface RegisterDto {
   lastName?: string
 }
 
-export async function POST(req: Request, res: Response) {
+export async function POST(req: Request) {
   const body: RegisterDto = await req.json()
   const { email, password, firstName } = body
 
