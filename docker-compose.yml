@@ -24,7 +24,7 @@ services:
     environment:
       APP_NAME: ${APP_NAME:-QuickLead Manager}
       ENVIRONMENT: ${ENVIRONMENT:-development}
-      CORS_ORIGINS: ${CORS_ORIGINS:-["http://localhost:3000","*"]}
+      CORS_ORIGINS: '${CORS_ORIGINS:-["http://localhost:3000","*"]}'
       POSTGRES_USER: ${POSTGRES_USER:-quicklead_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-quicklead_password}
       POSTGRES_DB: ${POSTGRES_DB:-quicklead_db}
